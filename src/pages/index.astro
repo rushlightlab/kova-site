@@ -1,0 +1,244 @@
+---
+import "@fontsource/syne/700.css";
+import "@fontsource/syne/800.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/dm-mono/400.css";
+import "@fontsource/dm-mono/500.css";
+
+const providers = [
+  "AWS S3",
+  "Cloudflare R2",
+  "Backblaze B2",
+  "MinIO",
+  "Garage",
+  "RustFS",
+  "DigitalOcean Spaces",
+  "Wasabi",
+  "Hetzner",
+  "Any S3 Endpoint",
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kova — Your buckets. One clean view.</title>
+    <meta
+      name="description"
+      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        var pref = localStorage.getItem("starlight-theme") || "";
+        var dark =
+          pref === "dark" ||
+          (!pref && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <style>
+      :root[data-theme="light"] {
+        --bg: #e6e8e6;
+        --sheet: #ffffff;
+        --ink: #1a1d1b;
+        --muted: #595e5a;
+        --border: rgba(26, 29, 27, 0.12);
+        --signal: #ff5a1f;
+      }
+      :root[data-theme="dark"] {
+        --bg: #111312;
+        --sheet: #181b19;
+        --ink: #ecefec;
+        --muted: #969c97;
+        --border: rgba(236, 239, 236, 0.12);
+        --signal: #ff6730;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between;
+        height: 64px; border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-family: "Syne", sans-serif; font-weight: 800; font-size: 20px;
+        color: var(--ink); text-decoration: none; letter-spacing: -0.02em;
+      }
+      nav { display: flex; align-items: center; gap: 18px; font-family: "DM Mono", monospace; font-size: 12px; }
+      nav a { color: var(--muted); text-decoration: none; }
+      nav a:hover { color: var(--ink); }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 16px; border-radius: 8px; text-decoration: none;
+        font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
+      }
+      .btn-signal { background: var(--signal); color: #fff; font-family: "Syne", sans-serif; }
+      .btn-outline { background: var(--sheet); color: var(--ink); border-color: var(--border); font-family: "DM Mono", monospace; font-weight: 500; }
+      .hero { padding: 72px 0 56px; display: grid; gap: 40px; align-items: center; }
+      @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 0.9fr; } }
+      h1 {
+        font-family: "Syne", sans-serif; font-size: clamp(2.25rem, 4vw, 3.5rem);
+        line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px;
+      }
+      .lead { color: var(--muted); font-size: 16px; margin: 0 0 28px; max-width: 48ch; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+      .sheet {
+        background: var(--sheet); border: 1px solid var(--border);
+        border-radius: 12px; padding: 24px;
+      }
+      .mono { font-family: "DM Mono", monospace; font-size: 12px; }
+      .grid-2 { display: grid; gap: 16px; margin: 48px 0; }
+      @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+      .kicker { font-family: "DM Mono", monospace; font-size: 11px; color: var(--signal); text-transform: uppercase; letter-spacing: 0.08em; }
+      h2 { font-family: "Syne", sans-serif; margin: 8px 0 6px; font-size: 20px; letter-spacing: -0.02em; }
+      pre {
+        margin: 16px 0 0; padding: 16px; border-radius: 8px;
+        background: var(--bg); border: 1px solid var(--border);
+        overflow-x: auto; font-family: "DM Mono", monospace; font-size: 12px;
+      }
+      .providers { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 64px; }
+      .pill {
+        padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+        background: var(--sheet); font-family: "DM Mono", monospace; font-size: 11px; color: var(--muted);
+      }
+      footer {
+        border-top: 1px solid var(--border); padding: 28px 0;
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+        font-family: "DM Mono", monospace; font-size: 12px; color: var(--muted);
+      }
+      footer a { color: var(--ink); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a href="/" class="brand">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"/>
+            <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"/>
+            <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"/>
+            <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"/>
+          </svg>
+          <span>kova</span>
+        </a>
+        <nav>
+          <a href="#features">what it does</a>
+          <a href="#deploy">deploy</a>
+          <a href="/docs/getting-started/quickstart/">docs</a>
+          <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">github ↗</a>
+          <button id="theme-btn" type="button" class="btn btn-outline" style="padding: 6px 10px; font-size: 11px;">theme</button>
+          <a href="/docs/getting-started/quickstart/" class="btn btn-signal" style="padding: 7px 12px;">Get started</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="kicker">Open-source · MIT · Single container</div>
+          <h1>Your buckets. One clean view.</h1>
+          <p class="lead">
+            Browse, preview, edit, and share objects across Cloudflare R2, AWS S3,
+            Backblaze B2, MinIO, Garage, and RustFS—without multi-container bloat
+            or exposing storage keys.
+          </p>
+          <div class="cta-row">
+            <a href="#deploy" class="btn btn-signal">Deploy with Docker</a>
+            <a href="/docs/getting-started/quickstart/" class="btn btn-outline">Read the docs →</a>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="mono" style="color: var(--muted); margin-bottom: 12px;">
+            prod-r2 / assets / marketing /
+          </div>
+          <div class="mono" style="display: grid; gap: 8px;">
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
+              <span>hero-banner.webp</span><span style="color:var(--muted)">412 KB</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
+              <span>launch-notes.md</span><span style="color:var(--muted)">8.4 KB</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
+              <span>product-demo.mp4</span><span style="color:var(--muted)">84 MB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="grid-2">
+        <div class="sheet">
+          <div class="kicker">01 / transfers</div>
+          <h2>Drop it in and walk away.</h2>
+          <p class="lead" style="margin:0; font-size:14px;">
+            Direct browser-to-S3 uploads with automatic multipart chunking, pause/resume,
+            1-click CORS setup, and a streaming proxy fallback when you can’t edit bucket CORS.
+          </p>
+        </div>
+        <div class="sheet">
+          <div class="kicker">02 / search &amp; shortcuts</div>
+          <h2>Find any file in milliseconds.</h2>
+          <p class="lead" style="margin:0; font-size:14px;">
+            Opt-in substring search across nested folders via ⌘K, Pinned Folders across
+            accounts, and keyboard-first navigation.
+          </p>
+        </div>
+        <div class="sheet">
+          <div class="kicker">03 / inspection</div>
+          <h2>Look and edit without downloading.</h2>
+          <p class="lead" style="margin:0; font-size:14px;">
+            Inline previews for 50+ formats—images, streaming video/audio, PDFs, fonts,
+            Markdown, CSV tables, and conflict-safe text editing with metadata controls.
+          </p>
+        </div>
+        <div class="sheet">
+          <div class="kicker">04 / access, sharing &amp; audit</div>
+          <h2>Send the link, keep the keys.</h2>
+          <p class="lead" style="margin:0; font-size:14px;">
+            Per-bucket/prefix team permissions, Passkeys &amp; OIDC, passcode-protected
+            scoped share links, and an append-only audit log with CSV/JSON export.
+          </p>
+        </div>
+      </section>
+
+      <section id="deploy" class="sheet">
+        <div class="kicker">One-command deploy</div>
+        <h2>Up and running in 30 seconds</h2>
+        <pre>docker run -d --name kova -p 3000:3000 \
+  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  -e KOVA_BASE_URL="https://kova.example.com" \
+  -v kova_data:/data \
+  ghcr.io/rushlightlab/kova:latest</pre>
+      </section>
+
+      <div class="providers">
+        {providers.map((p) => <span class="pill">{p}</span>)}
+      </div>
+
+      <footer>
+        <span>Built by <a href="https://rushlightlab.com/">Rushlight Lab</a> · MIT License</span>
+        <span>
+          <a href="/docs/getting-started/quickstart/">Docs</a> ·
+          <a href="https://github.com/rushlightlab/kova">GitHub</a>
+        </span>
+      </footer>
+    </div>
+
+    <script is:inline>
+      document.getElementById("theme-btn")?.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("starlight-theme", next);
+      });
+    </script>
+  </body>
+</html>
