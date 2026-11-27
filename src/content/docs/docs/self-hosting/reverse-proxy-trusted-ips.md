@@ -7,13 +7,13 @@ By default, Kova ignores `X-Forwarded-For` and `CF-Connecting-IP` so untrusted c
 
 When deploying behind a reverse proxy, set `KOVA_TRUSTED_PROXIES`:
 
-```env
+```dotenv
 KOVA_TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8,172.16.0.0/12
 ```
 
 ### Caddy Example
 
-```caddyfile
+```txt
 kova.example.com {
     reverse_proxy kova:3000
 }

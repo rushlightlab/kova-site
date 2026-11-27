@@ -35,9 +35,11 @@ const providers = [
     <script is:inline>
       (function () {
         var pref = localStorage.getItem("starlight-theme") || "";
+
         var dark =
           pref === "dark" ||
           (!pref && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>

@@ -6,7 +6,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Kova",
-      description: "Your buckets. One clean view. Self-hosted S3 & R2 object storage client in one container.",
+      description:
+        "Your buckets. One clean view. Self-hosted S3 & R2 object storage client in one container.",
       logo: {
         src: "./src/assets/kova-mark.svg",
       },
@@ -46,6 +47,7 @@ export default defineConfig({
         {
           label: "Using Kova",
           items: [
+            { label: "File Previews & Formats", slug: "docs/guides/supported-formats" },
             { label: "Scoped Share Links", slug: "docs/guides/scoped-shares" },
           ],
         },
@@ -59,15 +61,16 @@ export default defineConfig({
         {
           label: "Self-Hosting & Ops",
           items: [
-            { label: "Reverse Proxies & Trusted IPs", slug: "docs/self-hosting/reverse-proxy-trusted-ips" },
+            {
+              label: "Reverse Proxies & Trusted IPs",
+              slug: "docs/self-hosting/reverse-proxy-trusted-ips",
+            },
             { label: "Backups & Key Rotation", slug: "docs/self-hosting/backups-restore" },
           ],
         },
         {
           label: "Reference",
-          items: [
-            { label: "Architecture", slug: "docs/reference/architecture" },
-          ],
+          items: [{ label: "Architecture", slug: "docs/reference/architecture" }],
         },
       ],
     }),
