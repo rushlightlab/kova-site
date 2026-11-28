@@ -154,7 +154,13 @@ export default defineConfig({
         },
         {
           label: "Reference",
-          items: [{ label: "Architecture", slug: "docs/reference/architecture" }],
+          items: [
+            { label: "Architecture", slug: "docs/reference/architecture" },
+            { label: "API Overview", slug: "docs/reference/api-overview" },
+            { label: "Troubleshooting", slug: "docs/reference/troubleshooting" },
+            { label: "Changelog", slug: "docs/reference/changelog" },
+            { label: "FAQ", slug: "docs/reference/faq" },
+          ],
         },
       ],
     }),
