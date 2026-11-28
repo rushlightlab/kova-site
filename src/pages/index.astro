@@ -38,6 +38,21 @@ const providers = [
       name="description"
       content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
     />
+    <link rel="canonical" href="https://kova.rushlightlab.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kova" />
+    <meta property="og:url" content="https://kova.rushlightlab.com/" />
+    <meta property="og:title" content="Kova — Your buckets. One clean view." />
+    <meta
+      property="og:description"
+      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Kova — Your buckets. One clean view." />
+    <meta
+      name="twitter:description"
+      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
       (function () {
@@ -205,7 +220,7 @@ const providers = [
           <div class="kicker">03 / inspection</div>
           <h2>Look and edit without downloading.</h2>
           <p class="lead" style="margin:0; font-size:14px;">
-            Inline previews for 50+ formats—images, streaming video/audio, PDFs, fonts,
+            Inline previews for 100+ formats—images, streaming video/audio, PDFs, fonts,
             Markdown, CSV tables, and conflict-safe text editing with metadata controls.
           </p>
         </div>
@@ -222,7 +237,10 @@ const providers = [
       <section id="deploy" class="sheet">
         <div class="kicker">One-command deploy</div>
         <h2>Up and running in 30 seconds</h2>
-        <pre>docker run -d --name kova -p 3000:3000 \
+        <p class="lead" style="margin:0; font-size:13px;">
+          Bind loopback behind Caddy, Nginx, or Traefik, and pass <code>KOVA_ADMIN_EMAIL</code> / <code>KOVA_ADMIN_PASSWORD</code> on public or headless hosts.
+        </p>
+        <pre>docker run -d --name kova -p 127.0.0.1:3000:3000 \
   -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
   -e KOVA_BASE_URL="https://kova.example.com" \
   -v kova_data:/data \
