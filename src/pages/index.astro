@@ -487,29 +487,69 @@ const providers = [
           {
             providers.map((provider) => (
               <>
-                <span>{provider}</span>
-                <span class="prov-slash">/</span>
+                <span class="prov-chip">{provider}</span>
+                <span class="prov-slash" aria-hidden="true">
+                  /
+                </span>
               </>
             ))
           }
-          <span class="prov-strong">any S3 endpoint</span>
+          <span class="prov-chip prov-strong">any S3 endpoint</span>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <span>
-          Kova — a{" "}
-          <a href="https://rushlightlab.com/" class="footer-org">Rushlight Lab</a>{" "}
-          project. MIT.
-        </span>
-        <div class="footer-links">
-          <a href="/docs/getting-started/quickstart/">quickstart</a>
-          <a href="/docs/deploy/">deploy</a>
-          <a href="/docs/providers/overview/">providers</a>
-          <a href="/docs/guides/scoped-shares/">scoped shares</a>
-          <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">github</a>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#top" class="kova-brand">
+              <svg viewBox="0 0 64 64" class="kova-mark" fill="currentColor" aria-hidden="true">
+                <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
+                <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
+                <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
+                <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45" />
+              </svg>
+              <span>kova</span>
+            </a>
+            <p class="footer-tagline">
+              Your buckets. One clean view. Self-hosted S3 &amp; R2 browser in one container.
+            </p>
+            <p class="footer-meta">v0.1.0 · MIT · Zero telemetry</p>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-head">Docs</div>
+            <div class="footer-col-links">
+              <a href="/docs/getting-started/quickstart/">Quickstart</a>
+              <a href="/docs/getting-started/environment-variables/">Environment Variables</a>
+              <a href="/docs/providers/overview/">Storage Providers</a>
+              <a href="/docs/guides/supported-formats/">File Previews</a>
+              <a href="/docs/guides/scoped-shares/">Scoped Shares</a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-head">Project</div>
+            <div class="footer-col-links">
+              <a href="/docs/deploy/">Deploy Kova</a>
+              <a href="/docs/deploy/docker-compose/">Compose + Caddy</a>
+              <a href="/docs/deploy/dokploy/">Dokploy &amp; Coolify</a>
+              <a href="/docs/security/rbac-scopes/">RBAC &amp; Security</a>
+              <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>
+            Kova — a{" "}
+            <a href="https://rushlightlab.com/" class="footer-org">Rushlight Lab</a>{" "}
+            project · MIT
+          </span>
+          <a href="#top" class="footer-top">Back to top ↑</a>
         </div>
       </div>
     </footer>

@@ -1271,7 +1271,7 @@ body {
 .providers-section {
   border-top: 1px solid var(--k-border);
   background: var(--k-surface);
-  padding: 2.25rem 0;
+  padding: 2rem 0;
 }
 
 .providers-list {
@@ -1279,48 +1279,120 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem 0.875rem;
+  gap: 0.5rem;
   font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.6875rem;
   color: var(--k-muted);
 }
 
-.prov-slash {
-  opacity: 0.28;
+.prov-chip {
+  border: 1px solid var(--k-border);
+  border-radius: 0.35rem;
+  background: var(--k-bg);
+  padding: 0.25rem 0.6rem;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .prov-strong {
   color: var(--k-ink);
+  border-color: color-mix(in srgb, var(--k-signal) 35%, var(--k-border));
+}
+
+.prov-slash {
+  display: none;
+  opacity: 0.28;
+}
+
+@media (min-width: 1120px) {
+  .providers-list {
+    gap: 0.625rem 0.875rem;
+  }
+
+  .prov-chip {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .prov-slash {
+    display: inline;
+  }
 }
 
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--k-border);
   background: var(--k-bg);
-  padding: 2rem 0;
+  padding: 3rem 0 2.25rem;
 }
 
-.footer-inner {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.6875rem;
-  color: var(--k-muted);
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
 }
 
-@media (min-width: 640px) {
-  .footer-inner {
-    flex-direction: row;
-    align-items: center;
+.footer-brand {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 340px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand {
+    grid-column: auto;
   }
 }
 
-.footer-links {
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 3rem;
+  }
+
+  .footer-brand {
+    grid-column: auto;
+  }
+}
+
+.footer-brand .kova-brand {
+  color: var(--k-ink);
+}
+
+.footer-tagline {
+  margin: 0.875rem 0 0;
+  max-width: 22rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--k-muted);
+}
+
+.footer-meta {
+  margin: 0.875rem 0 0;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: var(--k-muted);
+  opacity: 0.8;
+}
+
+.footer-head {
+  margin: 0 0 0.875rem;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.65625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k-ink);
+}
+
+.footer-col-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
 }
 
 .site-footer a {
@@ -1333,6 +1405,28 @@ body {
   color: var(--k-ink);
 }
 
+.footer-col-links a {
+  width: fit-content;
+}
+
+.footer-col-links a:hover {
+  color: var(--k-signal);
+}
+
+.footer-bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--k-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: var(--k-muted);
+}
+
 .footer-org {
   color: var(--k-ink) !important;
   text-underline-offset: 4px;
@@ -1340,6 +1434,10 @@ body {
 
 .footer-org:hover {
   text-decoration: underline;
+}
+
+.footer-top:hover {
+  color: var(--k-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
