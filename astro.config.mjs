@@ -29,6 +29,9 @@ const kovaCodeTheme = {
 
 export default defineConfig({
   site: SITE,
+  redirects: {
+    "/docs": "/docs/getting-started/quickstart/",
+  },
   integrations: [
     starlight({
       title: "kova",
