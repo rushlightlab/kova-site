@@ -5,7 +5,7 @@ description: Deploy Kova on Coolify from the public GHCR image with persistent /
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-Kova publishes a public distroless container image to GHCR, so Coolify can deploy it directly with zero build step or registry credentials.
+Kova publishes a public distroless container image to GHCR, so Coolify's **Docker Image** resource runs it directly with zero build step or registry credentials.
 
 ## Steps
 
@@ -17,18 +17,24 @@ Kova publishes a public distroless container image to GHCR, so Coolify can deplo
 
 3. Open **General** and set **Ports Exposes** to `3000`.
 
-4. Open **Persistent Storage** and add a **Volume Mount**:
-   - **Destination Path:** `/data`
+4. Open **Persistent Storage** and add a **Volume Mount** with **Destination Path** `/data`.
 
-5. Open **Environment Variables** and add runtime variables (make sure they are active at runtime):
-   - `KOVA_BASE_URL=https://kova.yourdomain.com`
-   - `KOVA_ENCRYPTION_KEY=<64-hex-chars-from-openssl-rand-hex-32>`
-   - `KOVA_ADMIN_EMAIL=you@yourdomain.com`
-   - `KOVA_ADMIN_PASSWORD=<strong-12+-char-password>`
+5. Open **Environment Variables**, switch to **Developer View** to paste the whole block at once, fill in the placeholders, and ensure the variables are enabled for runtime:
 
-6. Open **Domains** and add `https://kova.yourdomain.com:3000` (`https://` enables TLS; `:3000` tells Coolify which container port receives proxy traffic).
+   ```dotenv
+   KOVA_BASE_URL=https://kova.example.com
+   # Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+   KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
+   KOVA_ADMIN_EMAIL=you@example.com
+   KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
+   KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32
+   ```
 
-7. Click **Deploy** and open `https://kova.yourdomain.com`.
+   Keep a backup of `KOVA_ENCRYPTION_KEY` outside Coolify. See [Trusted proxy](#trusted-proxy) for `<coolify-proxy-ip>`.
+
+6. Open **Domains** and add `https://kova.example.com:3000` (`https://` enables Let's Encrypt TLS; `:3000` tells Coolify which container port receives proxy traffic).
+
+7. Click **Deploy** and open `https://kova.example.com`. After changing runtime variables, click **Restart**; after changing the image tag or domain, click **Redeploy**.
 
 </Steps>
 
@@ -43,7 +49,7 @@ docker inspect <kova-container> \
   --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}}{{println}}{{end}}'
 ```
 
-Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**.
+Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
 
 <Aside type="caution" title="Pin version tags in production">
   Coolify pulls the configured image reference on **Restart** / **Redeploy**. Using a pinned tag
@@ -53,4 +59,11 @@ Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network
 
 ## Docker Compose instead
 
-You can also deploy Kova in Coolify as a **Docker Compose** resource using the Traefik-friendly Compose snippet from [Dokploy](/docs/deploy/dokploy/#2-paste-the-compose-file).
+You can also deploy Kova in Coolify as a **Docker Compose** resource. Start from the [Dokploy compose file](/docs/deploy/dokploy/#2-paste-the-compose-file), replace `env_file:` with an `environment:` block of `${VAR}` references (for example `KOVA_BASE_URL: ${KOVA_BASE_URL}` and `KOVA_ENCRYPTION_KEY: ${KOVA_ENCRYPTION_KEY}`) so Coolify renders each variable in its UI as editable fields, and assign your domain to the `kova` service on port `3000`.
+
+## Troubleshooting
+
+- **Sign-in returns `INVALID_ORIGIN`:** `KOVA_BASE_URL` does not match the browser domain. Fix the variable in **Environment Variables** and click **Restart**.
+- **Domain does not reach Kova:** Verify **Ports Exposes** is `3000` and the **Domains** URL ends with `:3000`.
+- **No TLS certificate:** Verify DNS points at the Coolify server and ports `80`/`443` are reachable.
+- **Data resets after redeploy:** Check that **Persistent Storage** mounts `/data` on the resource.

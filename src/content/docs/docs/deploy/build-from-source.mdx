@@ -15,6 +15,8 @@ Kova's published GHCR image is built directly from `Dockerfile` in the repositor
 ```bash
 git clone https://github.com/rushlightlab/kova.git
 cd kova
+cp .env.example .env
+# Generate a 32-byte key with `openssl rand -hex 32` and set KOVA_ENCRYPTION_KEY in .env
 docker build -t kova:local .
 ```
 
@@ -24,7 +26,7 @@ The `Dockerfile` runs four stages—dependency install (`oven/bun:1.4.5-alpine`)
 docker build --target test -t kova:test .
 ```
 
-Start your local build with hardened flags:
+Start your local build with hardened flags and `--env-file .env`:
 
 ```bash
 docker run -d --name kova \
@@ -32,8 +34,7 @@ docker run -d --name kova \
   --cap-drop ALL --security-opt no-new-privileges:true \
   -p 127.0.0.1:3000:3000 \
   -v kova_data:/data \
-  -e KOVA_BASE_URL="http://localhost:3000" \
-  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  --env-file .env \
   kova:local
 ```
 

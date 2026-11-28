@@ -5,13 +5,16 @@ description: Deploy Kova behind Caddy, Nginx, Traefik, or Cloudflare with accura
 
 By default, Kova ignores `X-Forwarded-For` and `CF-Connecting-IP` so untrusted callers cannot spoof rate limits or Activity Log IPs.
 
-When deploying behind a reverse proxy, set `KOVA_TRUSTED_PROXIES`:
+When deploying behind a reverse proxy, set `KOVA_TRUSTED_PROXIES` strictly to your proxy's own IP address—for example `127.0.0.1/32` when Caddy or Nginx runs on the same host, or `<proxy-ip>/32` (such as `172.30.0.10/32` in the [Caddy TLS stack](/docs/deploy/docker-compose/#https-with-caddy)) when running over Docker:
 
 ```dotenv
-KOVA_TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8,172.16.0.0/12
+# Host-local Caddy/Nginx:
+KOVA_TRUSTED_PROXIES=127.0.0.1/32
+# Or dedicated Docker proxy IP (Dokploy / Coolify / Compose TLS):
+KOVA_TRUSTED_PROXIES=172.30.0.10/32
 ```
 
-When using a numeric hop count (e.g. `KOVA_TRUSTED_PROXIES=1`), Kova honors forwarded headers only when the TCP connection arrives from a loopback or RFC1918 private proxy peer.
+Never list broad RFC1918 ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) or an entire shared container subnet; other workloads or LAN peers would then be able to forge client IPs. When using a numeric hop count (e.g. `KOVA_TRUSTED_PROXIES=1`), Kova honors forwarded headers only when the TCP connection arrives from a loopback or RFC1918 proxy peer.
 
 ### Cloudflare Tunnels / CDN
 

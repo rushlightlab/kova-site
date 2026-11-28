@@ -418,6 +418,7 @@ const providers = [
                     docker run
                   </button>
                   <button type="button" id="tab-compose" class="term-tab">compose.yml</button>
+                  <button type="button" id="tab-env" class="term-tab">.env</button>
                   <button type="button" id="tab-dokploy" class="term-tab">dokploy</button>
                 </div>
                 <button type="button" id="copy-btn" class="copy-btn">Copy</button>
@@ -445,10 +446,19 @@ const providers = [
     cap_drop: [<span class="tok-str">ALL</span>]
     security_opt: [<span class="tok-str">no-new-privileges:true</span>]
     ports: [<span class="tok-str">"127.0.0.1:3000:3000"</span>]
+    env_file: [<span class="tok-str">.env</span>]
     volumes: [<span class="tok-str">"kova_data:/data"</span>]
-    environment:
-      KOVA_BASE_URL: <span class="tok-str">https://kova.example.com</span>
-      KOVA_ENCRYPTION_KEY: <span class="tok-str">$&#123;KOVA_ENCRYPTION_KEY&#125;</span></pre>
+
+<span class="tok-sig">volumes:</span>
+  kova_data:</pre>
+              <pre
+                id="code-env"
+                class="terminal-pre is-hidden"
+              ><span class="tok-com"># Generate key: openssl rand -hex 32</span>
+<span class="tok-sig">KOVA_BASE_URL</span>=<span class="tok-str">https://kova.example.com</span>
+<span class="tok-sig">KOVA_ENCRYPTION_KEY</span>=<span class="tok-str">&lt;generated-64-hex-key&gt;</span>
+<span class="tok-sig">KOVA_ADMIN_EMAIL</span>=<span class="tok-str">you@example.com</span>
+<span class="tok-sig">KOVA_ADMIN_PASSWORD</span>=<span class="tok-str">&lt;strong-12+-char-password&gt;</span></pre>
               <pre
                 id="code-dokploy"
                 class="terminal-pre is-hidden"
@@ -456,12 +466,16 @@ const providers = [
   kova:
     image: <span class="tok-str">ghcr.io/rushlightlab/kova:0.1.0</span>
     restart: unless-stopped
+    read_only: true
+    tmpfs: [<span class="tok-str">/tmp</span>]
+    cap_drop: [<span class="tok-str">ALL</span>]
+    security_opt: [<span class="tok-str">no-new-privileges:true</span>]
+    expose: [<span class="tok-str">"3000"</span>]
+    env_file: [<span class="tok-str">.env</span>]
     volumes: [<span class="tok-str">"kova_data:/data"</span>]
-    environment:
-      KOVA_BASE_URL: <span class="tok-str">$&#123;KOVA_BASE_URL&#125;</span>
-      KOVA_ENCRYPTION_KEY: <span class="tok-str">$&#123;KOVA_ENCRYPTION_KEY&#125;</span>
-      KOVA_ADMIN_EMAIL: <span class="tok-str">$&#123;KOVA_ADMIN_EMAIL&#125;</span>
-      KOVA_ADMIN_PASSWORD: <span class="tok-str">$&#123;KOVA_ADMIN_PASSWORD&#125;</span></pre>
+
+<span class="tok-sig">volumes:</span>
+  kova_data:</pre>
             </div>
           </div>
         </div>
@@ -643,7 +657,7 @@ const providers = [
 
       function switchDeploy(tab) {
         activeTab = tab;
-        ["docker", "compose", "dokploy"].forEach(function (name) {
+        ["docker", "compose", "env", "dokploy"].forEach(function (name) {
           var codeEl = document.getElementById("code-" + name);
           var tabEl = document.getElementById("tab-" + name);
 
@@ -659,6 +673,10 @@ const providers = [
 
       document.getElementById("tab-compose")?.addEventListener("click", function () {
         switchDeploy("compose");
+      });
+
+      document.getElementById("tab-env")?.addEventListener("click", function () {
+        switchDeploy("env");
       });
 
       document.getElementById("tab-dokploy")?.addEventListener("click", function () {

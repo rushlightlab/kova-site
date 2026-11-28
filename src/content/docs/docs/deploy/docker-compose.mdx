@@ -14,7 +14,7 @@ Use Docker Compose when running directly on a Linux server or VPS. On Dokploy or
 
 ## Plain Compose
 
-Create `docker-compose.yml` matching Kova's hardened [example Compose file](https://github.com/rushlightlab/kova/blob/main/docker-compose.example.yml):
+Save as `docker-compose.yml` (matching Kova's hardened [example Compose file](https://github.com/rushlightlab/kova/blob/main/docker-compose.example.yml)):
 
 ```yaml title="docker-compose.yml"
 services:
@@ -32,23 +32,31 @@ services:
     stop_grace_period: 15s
     ports:
       - "127.0.0.1:3000:3000"
-    env_file: .env
+    env_file:
+      - .env
     volumes:
       - kova_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   kova_data:
 ```
 
-Create `.env` next to it (restrict permissions to `chmod 600 .env` and never commit it to Git):
+Create `.env` next to it (`chmod 600 .env` and never commit it to Git). Generate `KOVA_ENCRYPTION_KEY` with `openssl rand -hex 32`:
 
 ```dotenv title=".env"
 KOVA_BASE_URL=http://localhost:3000
-KOVA_ENCRYPTION_KEY=replace-with-64-hex-chars-from-openssl-rand-hex-32
+# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
 # Recommended on public hosts (skips unauthenticated /setup):
-# KOVA_ADMIN_EMAIL=admin@example.com
-# KOVA_ADMIN_PASSWORD=Replace-With-Strong-12+-Char-Password!
-KOVA_ALLOW_PRIVATE_ENDPOINTS=false
+KOVA_ADMIN_EMAIL=you@example.com
+KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
+# Uncomment if connecting to local/LAN MinIO, Garage, or RustFS:
+# KOVA_ALLOW_PRIVATE_ENDPOINTS=true
 ```
 
 Start Kova:
@@ -59,24 +67,10 @@ docker compose up -d
 
 ## HTTPS with Caddy
 
-To serve Kova over automatic Let's Encrypt HTTPS on one server, pair `kova` with Caddy on an internal Docker network (without exposing port `3000` publicly):
+The repository's [`deploy/`](https://github.com/rushlightlab/kova/tree/main/deploy) folder ships a ready-made TLS stack: `deploy/docker-compose.tls.yml` runs Kova and Caddy on an isolated `172.30.0.0/24` bridge network so only ports `80` and `443` are exposed publicly and `KOVA_TRUSTED_PROXIES` is pinned strictly to Caddy (`172.30.0.10/32`).
 
-```yaml title="docker-compose.yml"
+```yaml title="docker-compose.tls.yml"
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - kova
-
   kova:
     image: ghcr.io/rushlightlab/kova:0.1.0
     restart: unless-stopped
@@ -88,30 +82,85 @@ services:
     security_opt:
       - no-new-privileges:true
     stop_grace_period: 15s
-    env_file: .env
+    expose:
+      - "3000"
+    env_file:
+      - path: .env
+        required: false
     environment:
-      KOVA_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      KOVA_BASE_URL: ${KOVA_BASE_URL:?set KOVA_BASE_URL=https://your.domain}
+      KOVA_ENCRYPTION_KEY: ${KOVA_ENCRYPTION_KEY:?set KOVA_ENCRYPTION_KEY=$(openssl rand -hex 32)}
+      KOVA_TRUSTED_PROXIES: 172.30.0.10/32
     volumes:
       - kova_data:/data
+    networks:
+      - kova
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - kova
+    environment:
+      KOVA_DOMAIN: ${KOVA_DOMAIN:-kova.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      kova:
+        ipv4_address: 172.30.0.10
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
+  kova_data:
   caddy_data:
   caddy_config:
-  kova_data:
+
+networks:
+  kova:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 ```
 
-Create `Caddyfile` alongside `docker-compose.yml`:
+Create `Caddyfile` alongside `docker-compose.tls.yml`:
 
 ```txt title="Caddyfile"
-kova.example.com {
-    reverse_proxy kova:3000
+{$KOVA_DOMAIN:kova.example.com} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	reverse_proxy kova:3000
 }
 ```
 
-Set `KOVA_BASE_URL=https://kova.example.com`, `KOVA_ADMIN_EMAIL`, and `KOVA_ADMIN_PASSWORD` in `.env`, then start both services:
+Create `.env` in the same directory:
+
+```dotenv title=".env"
+KOVA_DOMAIN=kova.example.com
+KOVA_BASE_URL=https://kova.example.com
+# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
+KOVA_ADMIN_EMAIL=you@example.com
+KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
+```
+
+Start both services:
 
 ```bash
-docker compose up -d
+docker compose -f docker-compose.tls.yml up -d
 ```
 
 <Aside type="tip" title="Passkeys work automatically">
@@ -119,10 +168,30 @@ docker compose up -d
   WebAuthn Passkeys in **Profile & security** work out of the box.
 </Aside>
 
+## Environment variables
+
+| Variable                                   | Notes                                                                              |
+| :----------------------------------------- | :--------------------------------------------------------------------------------- |
+| `KOVA_BASE_URL`                            | Exact public origin in your browser. Required by `docker-compose.tls.yml`.         |
+| `KOVA_ENCRYPTION_KEY`                      | 32-byte hex or base64 key (`openssl rand -hex 32`). Keep a backup outside `/data`. |
+| `KOVA_DOMAIN`                              | TLS stack only: hostname Caddy serves and requests a Let's Encrypt cert for.       |
+| `KOVA_ADMIN_EMAIL` / `KOVA_ADMIN_PASSWORD` | Headless Admin bootstrap when zero users exist (recommended on public servers).    |
+| `KOVA_TRUSTED_PROXIES`                     | Pinned to `172.30.0.10/32` in the TLS stack; leave unset without a reverse proxy.  |
+
+See [Environment Variables](/docs/getting-started/environment-variables/) for OIDC/SSO, libSQL/Turso, and upload settings.
+
 ## Upgrade
 
-Back up `/data/kova.db`, bump the image tag in `docker-compose.yml`, and recreate:
+Back up `/data/kova.db`, bump the image tag in your Compose file, and recreate:
 
 ```bash
 docker compose pull && docker compose up -d
+# TLS stack:
+docker compose -f docker-compose.tls.yml pull && docker compose -f docker-compose.tls.yml up -d
 ```
+
+## Troubleshooting
+
+- **Sign-in returns `403 INVALID_ORIGIN`:** `KOVA_BASE_URL` does not match the browser origin. Fix `.env` and run `docker compose up -d` again.
+- **`Pool overlaps with other one on this address space`:** Another Docker network already uses `172.30.0.0/24`. Pick an unused `/24` subnet in `docker-compose.tls.yml` and update both `ipv4_address` and `KOVA_TRUSTED_PROXIES` to match.
+- **Caddy cannot obtain a certificate:** Verify DNS points to the host and ports `80` and `443` are reachable, then check `docker compose -f docker-compose.tls.yml logs caddy`.

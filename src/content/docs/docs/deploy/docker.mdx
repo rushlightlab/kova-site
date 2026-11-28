@@ -21,9 +21,25 @@ docker run -d --name kova \
 
 Open `http://localhost:3000/setup` to create your Admin account. If you are connecting to local MinIO, Garage, or RustFS on localhost/LAN, also add `-e KOVA_ALLOW_PRIVATE_ENDPOINTS=true`.
 
+## Environment variables
+
+Keep secrets out of shell history by saving a `.env` file (`chmod 600 .env`, never committed to Git) and passing `--env-file .env`:
+
+```dotenv title=".env"
+KOVA_BASE_URL=https://kova.example.com
+# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
+KOVA_ADMIN_EMAIL=you@example.com
+KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
+# Only behind a reverse proxy: the proxy's /32 IP, nothing wider.
+# KOVA_TRUSTED_PROXIES=127.0.0.1/32
+# Uncomment for local/LAN MinIO, Garage, or RustFS endpoints:
+# KOVA_ALLOW_PRIVATE_ENDPOINTS=true
+```
+
 ## Hardened production run
 
-Because Kova ships as a distroless image running as non-root `65532:65532`, it runs cleanly with a read-only root filesystem and zero Linux capabilities:
+Because Kova ships as a distroless image running as non-root `65532:65532`, it runs cleanly with a read-only root filesystem, zero Linux capabilities, and `--env-file .env`:
 
 ```bash
 docker run -d --name kova \
@@ -35,11 +51,7 @@ docker run -d --name kova \
   --stop-timeout 15 \
   -p 127.0.0.1:3000:3000 \
   -v kova_data:/data \
-  -e KOVA_BASE_URL="https://kova.example.com" \
-  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-  -e KOVA_ADMIN_EMAIL="admin@example.com" \
-  -e KOVA_ADMIN_PASSWORD="Replace-With-Strong-12+-Char-Password!" \
-  -e KOVA_TRUSTED_PROXIES="127.0.0.1,10.0.0.0/8,172.16.0.0/12" \
+  --env-file .env \
   ghcr.io/rushlightlab/kova:0.1.0
 ```
 
@@ -59,12 +71,12 @@ curl -fsS http://127.0.0.1:3000/api/health
 
 ## Upgrade
 
-Back up `/data/kova.db` (see [Backups & Key Rotation](/docs/self-hosting/backups-restore/)), pull the new version tag, and recreate the container while keeping the same `KOVA_ENCRYPTION_KEY` and `kova_data` volume:
+Back up `/data/kova.db` (see [Backups & Key Rotation](/docs/self-hosting/backups-restore/)), pull the new version tag, and recreate the container while keeping the same `.env` (`KOVA_ENCRYPTION_KEY`) and `kova_data` volume:
 
 ```bash
 docker pull ghcr.io/rushlightlab/kova:0.1.0
 docker stop kova && docker rm kova
-# Re-run docker run with the same kova_data volume and KOVA_ENCRYPTION_KEY
+# Re-run docker run --env-file .env with the new tag and same kova_data volume
 ```
 
 ## Troubleshooting
