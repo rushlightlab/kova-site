@@ -14,3 +14,8 @@ Clicking **Test & detect permissions** runs three safe read-only checks without 
 3. `GetBucketCors` — detects whether CORS is configured and manageable.
 
 For bucket-scoped keys (common on Cloudflare R2 and Backblaze B2), enter the bucket name(s) in **Allowed buckets**.
+
+## Provider Notes
+
+- **MinIO:** Open-source MinIO configures CORS globally on the server (`MINIO_API_CORS_ALLOW_ORIGIN`, defaulting to `*`) rather than through per-bucket S3 CORS APIs. Use server-level CORS configuration or Kova's **Proxy fallback** toggle if direct browser requests are blocked.
+- **Garage:** API keys cannot create buckets over S3 by default — pre-create buckets with `garage bucket create` or enable `create_bucket` permission on the key. Kova also verifies ETags via `HeadObject` before editor saves so overwrite conflict detection works even though Garage does not natively enforce `If-Match` on `PutObject`.
