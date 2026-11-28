@@ -669,20 +669,46 @@ body {
   gap: 0.35rem;
 }
 
-.tool-kbd {
-  display: none;
+/* Shortcut keycaps: one <kbd> per key with a "+" between, matching the app's ShortcutKbd */
+.kbd-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  vertical-align: middle;
+  font-family: "DM Mono", ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+.kbd-combo kbd {
+  display: inline-flex;
+  min-width: 1.6em;
+  align-items: center;
+  justify-content: center;
   border-radius: 0.25rem;
   border: 1px solid var(--k-border);
   background: var(--k-rail);
-  padding: 0.12rem 0.4rem;
-  font-family: "DM Mono", ui-monospace, monospace;
+  padding: 0.12em 0.35em;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1;
+  color: inherit;
+}
+
+.kbd-plus {
+  color: var(--k-muted);
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.tool-kbd {
+  display: none;
   font-size: 0.58rem;
   color: var(--k-muted);
 }
 
 @media (min-width: 480px) {
   .tool-kbd {
-    display: inline-block;
+    display: inline-flex;
   }
 }
 
@@ -1030,7 +1056,6 @@ body {
 }
 
 .inline-key {
-  font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.75rem;
   color: var(--k-ink);
 }
