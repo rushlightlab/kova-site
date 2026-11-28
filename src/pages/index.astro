@@ -418,8 +418,8 @@ const providers = [
                     docker run
                   </button>
                   <button type="button" id="tab-compose" class="term-tab">compose.yml</button>
-                  <button type="button" id="tab-env" class="term-tab">.env</button>
                   <button type="button" id="tab-dokploy" class="term-tab">dokploy</button>
+                  <button type="button" id="tab-env" class="term-tab">.env</button>
                 </div>
                 <button type="button" id="copy-btn" class="copy-btn">Copy</button>
               </div>
@@ -697,7 +697,7 @@ const providers = [
 
       function switchDeploy(tab) {
         activeTab = tab;
-        ["docker", "compose", "env", "dokploy"].forEach(function (name) {
+        ["docker", "compose", "dokploy", "env"].forEach(function (name) {
           var codeEl = document.getElementById("code-" + name);
           var tabEl = document.getElementById("tab-" + name);
 
