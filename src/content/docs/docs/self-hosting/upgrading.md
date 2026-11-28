@@ -35,7 +35,7 @@ Use `:0.1` for bug fixes on pull, or an exact tag if you want to choose every up
 
 4. **Check health** and sign in.
 
-Kova applies database migrations on startup and records which ones ran, so each runs exactly once. Migrations only go forward.
+Kova applies database migrations on startup and records each one in the `schema_migrations` table, so each runs exactly once. Each migration runs in its own transaction: if one fails, it leaves no partial changes and Kova doesn't start. Migrations only go forward.
 
 ## Rolling back
 
@@ -57,14 +57,14 @@ curl -fsS http://127.0.0.1:3000/api/health
 { "status": "ok", "version": "0.1.0", "db": "ok", "uptimeSec": 3712 }
 ```
 
-| Field       | Meaning                                           |
-| :---------- | :------------------------------------------------ |
-| `status`    | `ok`, or `degraded` when the database check fails |
-| `version`   | The running Kova version                          |
-| `db`        | `ok` or `error`                                   |
-| `uptimeSec` | Seconds since the server started                  |
+| Field       | Meaning                                                                          |
+| :---------- | :------------------------------------------------------------------------------- |
+| `status`    | `ok`; `degraded` when the database check fails; `draining` while Kova shuts down |
+| `version`   | The running Kova version                                                         |
+| `db`        | `ok` or `error`                                                                  |
+| `uptimeSec` | Seconds since the server started                                                 |
 
-It returns `200` when healthy and `503` when the database check fails or Kova is shutting down.
+It returns `200` when healthy and `503` when the database check fails (`degraded`) or Kova is shutting down (`draining`). Liveness and readiness probes can both use this one endpoint.
 
 The image includes a Docker `HEALTHCHECK` that calls this endpoint every 30 seconds (5 second timeout, 3 retries, 10 second start period), so you don't need to add one. Check it with:
 
@@ -74,11 +74,11 @@ docker inspect --format '{{.State.Health.Status}}' kova
 
 ## Graceful shutdown
 
-On `SIGTERM` (what `docker stop` sends), Kova stops taking new requests, reports `503` on `/api/health`, lets requests in flight finish, flushes the SQLite write-ahead log, and exits. Give it time to finish: the examples use `--stop-timeout 15` or `stop_grace_period: 15s`.
+On `SIGTERM` (what `docker stop` sends), Kova stops taking new requests, reports `503` with `"status": "draining"` on `/api/health`, stops [background jobs](/docs/guides/folders-background-jobs/) (they show as failed and can be run again), lets requests in flight finish, gives queued webhook events up to 3 seconds to send, flushes the SQLite write-ahead log, and exits. If that takes longer than 10 seconds, it exits anyway. Give it time to finish: the examples use `--stop-timeout 15` or `stop_grace_period: 15s`.
 
 ## Metrics
 
-Kova serves Prometheus metrics at `GET /api/metrics`. Set `KOVA_METRICS_TOKEN` to a long random string and send it as a bearer token:
+Kova serves Prometheus metrics at `GET /api/metrics`. A signed-in Admin can always open it in the browser. For Prometheus, set `KOVA_METRICS_TOKEN` to a random string of at least 16 characters (for example `openssl rand -hex 32`) and send it as a bearer token:
 
 ```bash
 curl -H "Authorization: Bearer $KOVA_METRICS_TOKEN" http://127.0.0.1:3000/api/metrics
@@ -96,4 +96,20 @@ scrape_configs:
 
 ## Access logs
 
-Kova writes one structured log line per HTTP request to stdout, so `docker logs kova` or your log collector picks them up. Set `KOVA_ACCESS_LOG=false` to turn them off. Errors and startup messages are always logged.
+Kova writes one JSON line per HTTP request to stdout, so `docker logs kova` or your log collector picks them up:
+
+```json
+{
+  "level": "info",
+  "msg": "request",
+  "time": "2026-11-28T10:15:02.114Z",
+  "method": "GET",
+  "path": "/api/objects",
+  "status": 200,
+  "ms": 42,
+  "userId": "k2Jx9QvT4mR8",
+  "requestId": "6f1d2c4e-8b7a-4e2f-9c31-5a0b7d9e4f12"
+}
+```
+
+`path` is the route pattern, not the full URL, so object keys and query strings aren't logged. Successful `/api/health` checks are skipped. Set `KOVA_ACCESS_LOG=false` to turn the log off. Errors and startup messages are always logged.

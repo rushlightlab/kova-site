@@ -10,9 +10,9 @@ S3 APIs can only list by prefix, so finding `invoice-2026-03.pdf` somewhere deep
 1. Open **Settings → Workspace → Search & previews**.
 2. Click **Index bucket**, pick the connection and bucket, and click **Start index**.
 
-Kova lists every object in the bucket and stores its key, size, ETag, and last-modified date. File contents are never read or stored. Indexing runs as a background job, so you can keep working while it runs, and progress shows in **Settings → Administration → System**. Large buckets with millions of objects take a while: every 1,000 keys is one `ListObjectsV2` request.
+Kova lists every object in the bucket and stores its key, size, ETag, and last-modified date. File contents are never read or stored. Indexing runs as a background job, so you can keep working while it runs. Admins can follow its progress in **Settings → Administration → System**. Large buckets with millions of objects take a while: every 1,000 keys is one `ListObjectsV2` request.
 
-Admins, and members with the `buckets:manage` permission on that bucket, can start, rerun, or clear an index.
+Starting or rerunning an index needs `objects:edit` on the whole bucket (a rule limited to one folder isn't enough); Admins always can. Each user can start up to 5 indexing runs per 10 minutes, and a bucket that is already being indexed isn't indexed twice at once. Clearing an index needs `buckets:manage` on that bucket, or an Admin.
 
 ## Keeping it up to date
 
@@ -25,9 +25,9 @@ Changes made **in Kova** update the index right away: uploads, edits, deletes, r
 Open the palette with <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Windows and Linux) and type part of a file name or path:
 
 - Matches anywhere in the key, not just the start, so `2026-03` finds `finance/invoices/invoice-2026-03.pdf`.
-- Queries of three or more characters use a trigram full-text index and stay fast on large buckets. One- and two-character queries fall back to a simpler scan.
-- Switch between **this bucket** and **all indexed buckets** in the palette.
-- Pick a result to open its folder with the file selected in the Inspector.
+- Type at least two characters. Queries of three or more characters use a trigram full-text index and stay fast on large buckets; two-character queries fall back to a simpler scan.
+- Switch between **This bucket** and **All indexed** in the palette.
+- Pick a result to open its folder with the file selected in the Inspector, or press <kbd>Shift</kbd> <kbd>Enter</kbd> to just open its folder. <kbd>⌘</kbd> <kbd>C</kbd> copies the result's key.
 
 ## Who sees what
 

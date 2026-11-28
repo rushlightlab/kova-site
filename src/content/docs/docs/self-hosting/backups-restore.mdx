@@ -11,12 +11,19 @@ A backup is only useful together with the **`KOVA_ENCRYPTION_KEY`** that was act
 
 ## Built-in backups
 
-Admins manage backups in **Settings → Administration → System**:
+Admins manage backups in the **Database backups** card in **Settings → Administration → System**. Backups are on by default: daily at 03:00 UTC, keeping the last 7.
 
-- **Scheduled backups:** Kova writes a consistent copy of the database with SQLite's `VACUUM INTO` to `/data/backups/` on the schedule you choose. It runs while Kova is serving requests, so there's no downtime.
-- **Back up now:** Takes a backup immediately, for example right before an upgrade.
-- **Download:** Saves any backup file to your computer.
-- **Copy to a bucket (optional):** Uploads each backup to a bucket on one of your connections, so a copy survives if the server's disk is lost.
+- **Schedule:** **Daily**, **Weekly (Sunday)**, or **Off**, at the hour you pick under **Time (UTC)**. If Kova was down at that time, it catches up once when it starts again.
+- **Keep backups:** how many backup files to keep, from `1` to `365`. Older ones are deleted after each new backup.
+- **Back up now:** takes a backup immediately, for example right before an upgrade.
+- **Download:** saves the latest backup to your computer.
+- **Copy each backup to a bucket (optional):** uploads each backup to a bucket on one of your connections, under a prefix (`_kova-backups/` by default), so a copy survives if the server's disk is lost. If the upload fails, the local backup is still kept and the failure shows in the Activity log. Kova doesn't prune old copies in the bucket; use a lifecycle rule for that.
+
+Click **Save schedule** after changing these settings.
+
+Kova writes a consistent copy of the database with SQLite's `VACUUM INTO` while it keeps serving requests, so there's no downtime. Files are named `kova-YYYY-MM-DD.db` (UTC date); a second backup on the same day replaces the first. Backups run as a [background job](/docs/guides/folders-background-jobs/), one at a time, and are recorded in the Activity log as `system.backup`.
+
+By default backups go to `backups/` next to the database, which is `/data/backups/` in the Docker image. Set [`KOVA_BACKUP_DIR`](/docs/getting-started/environment-variables/#database) to use another directory, for example a second volume.
 
 `/data/backups/` sits on the same volume as the database. It protects you from a bad upgrade or a mistake, not from losing the volume. Use the bucket copy or download backups regularly for that.
 

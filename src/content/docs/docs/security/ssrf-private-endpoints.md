@@ -24,7 +24,7 @@ Private/local endpoints are blocked by default. Set KOVA_ALLOW_PRIVATE_ENDPOINTS
 Endpoint hostname resolves to a private/reserved IP (192.168.1.20). Set KOVA_ALLOW_PRIVATE_ENDPOINTS=true to allow.
 ```
 
-The same rules apply to the Activity log [webhook URL](/docs/security/activity-log-webhooks/#webhooks). Kova also checks the address again when it opens the connection, so a DNS record that changes to a private IP after the connection was saved is still caught.
+The same rules apply to the Activity log [webhook URL](/docs/security/activity-log-webhooks/#webhooks). Kova also resolves the storage host again before outgoing requests (caching the answer for 30 seconds), so a DNS record that changes to a private IP after the connection was saved is still caught. The webhook URL is checked again before every delivery.
 
 ## Allowing private endpoints
 

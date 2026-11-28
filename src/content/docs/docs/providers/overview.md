@@ -28,6 +28,7 @@ Admins add connections in **Settings → Administration → Connections → Add 
 - **Endpoint URL**, optional for AWS S3.
 - **Access Key ID** and **Secret Access Key**. Kova encrypts both with `KOVA_ENCRYPTION_KEY` before saving.
 - **Specific buckets** (optional): list bucket names when the key is limited to certain buckets and can't list all of them, which is common with Cloudflare R2 and Backblaze B2 keys.
+- **Public URL (optional)**: the address of an R2 custom domain, CloudFront, or another CDN in front of this storage, for example `https://cdn.example.com`. Kova uses it for the public CDN options in **Copy link** (see [Downloads & Links](/docs/guides/downloads/#copying-links)).
 - **Use path-style URLs**: needed for most self-hosted servers such as MinIO and Garage.
 - **Transfer files through Kova**: send file bytes through the server instead of straight from the browser. See [CORS & Transfers Through Kova](/docs/providers/cors-and-proxy/).
 
@@ -38,6 +39,8 @@ Admins add connections in **Settings → Administration → Connections → Add 
 1. `ListBuckets`: finds the buckets the key can see, or tells you the key is limited to specific buckets.
 2. `ListObjectsV2` with `MaxKeys: 1`: confirms the key can read objects.
 3. `GetBucketCors`: checks whether the bucket has a CORS rule and whether the key may manage it.
+
+The results list four checks: **List buckets**, **List objects**, **Create bucket** (allowed, or checked on first use), and **Browser CORS** (configured or not configured on the first bucket). When CORS is missing, the [CORS checker](/docs/providers/cors-and-proxy/#ways-to-set-it) shows the rule to add.
 
 Discovered buckets appear as chips. Click one to add it to **Specific buckets**. If the test fails, the message includes a hint for the most common causes, such as a bucket-limited key or a missing permission.
 

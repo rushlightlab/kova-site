@@ -27,13 +27,13 @@ This is the rule Kova applies itself. Replace the origin with your exact `KOVA_B
 
 ## Ways to set it
 
-- **CORS checker:** In **Settings → Administration → Connections**, check a connection's buckets to see whether the rule is in place, copy the JSON, or apply it with one click. Applying needs a key that's allowed to change bucket CORS.
+- **CORS checker:** When **Test & detect buckets** finds no CORS rule (**Browser CORS: not configured**), the test results show the rule for your Kova address. **Copy JSON** copies it, and **Apply to** _bucket_ sets it on the buckets you choose. Save the connection first; applying needs a key that's allowed to change bucket CORS. **Use server proxy instead** turns on **Transfer files through Kova** for the connection instead.
 - **When creating a bucket in Kova:** Keep **Configure CORS automatically for direct browser uploads** ticked.
 - **In your provider's console or CLI:** See the page for [Cloudflare R2](/docs/providers/cloudflare-r2/#cors), [AWS S3](/docs/providers/aws-s3/#cors), [Backblaze B2](/docs/providers/backblaze-b2/#cors), or [MinIO, Garage & RustFS](/docs/providers/minio-garage-rustfs/#cors).
 
 ## Transfer files through Kova
 
-Turn on **Transfer files through Kova** when editing a connection in **Settings → Administration → Connections**. Uploads, downloads, and previews for that connection then stream through the Kova server instead of going straight to the bucket. Kova streams the bytes without holding whole files in memory, and large uploads are sent in parts.
+Turn on **Transfer files through Kova** when editing a connection in **Settings → Administration → Connections**. Uploads, downloads, and previews for that connection then stream through the Kova server instead of going straight to the bucket. Kova streams the bytes without holding whole files in memory. Large uploads are still sent in parts (8 MB each, up to 100 MiB per part), so there's no overall size limit beyond your provider's, as long as your reverse proxy accepts requests of that size.
 
 Use it when:
 

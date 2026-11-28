@@ -29,26 +29,27 @@ KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
 
 Keep the file at mode `600` (`chmod 600 kova.env`), never commit it to Git, and store a copy in your password manager, separate from `/data`. Docker reads env files when it **creates** a container, so recreate the container after editing (`docker compose up -d`, or `docker rm -f kova` and your `docker run` command).
 
-Boolean variables accept `true` or `1`; anything else, including an empty value, means `false`.
+Boolean variables are on when set to `true` or `1`. For variables that default to `false`, anything else (including an empty value) means `false`. Variables that default to `true` stay on when unset or empty; set them to `false` to turn them off.
 
 ## Core
 
-| Variable                       | Required    | Default                 | Purpose                                                                                                                                                                                            |
-| :----------------------------- | :---------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `KOVA_ENCRYPTION_KEY`          | **Yes**     | —                       | 32-byte hex or base64 key for `AES-256-GCM` encryption of saved S3 credentials. Generate once and keep it.                                                                                         |
-| `KOVA_ENCRYPTION_KEY_PREVIOUS` | No          | —                       | The old key during a rotation, so Kova can still read values the CLI hasn't re-encrypted yet. Rotation needs two restarts; see [Encryption Key Rotation](/docs/security/encryption-key-rotation/). |
-| `KOVA_AUTH_SECRET`             | No          | Derived from the key    | Secret for sign-in sessions and share passcode cookies. When unset, Kova derives it from `KOVA_ENCRYPTION_KEY`, so rotating that key signs everyone out. Set it to keep the two separate.          |
-| `KOVA_BASE_URL`                | Recommended | `http://localhost:3000` | Public origin for cookies, the Passkeys RP ID, OIDC callbacks, CORS rules, and `/s/:token` links. Must match the browser address exactly.                                                          |
-| `KOVA_PORT`                    | No          | `3000`                  | HTTP port Kova listens on.                                                                                                                                                                         |
-| `NODE_ENV`                     | No          | `development`           | The Docker image sets `production`. Production trusts only the `KOVA_BASE_URL` origin, enables sign-in rate limits, and sends HSTS over HTTPS. Leave it alone unless you run from source.          |
+| Variable                       | Required    | Default                 | Purpose                                                                                                                                                                                                                                        |
+| :----------------------------- | :---------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KOVA_ENCRYPTION_KEY`          | **Yes**     | —                       | 32-byte hex or base64 key for `AES-256-GCM` encryption of saved S3 credentials. Generate once and keep it.                                                                                                                                     |
+| `KOVA_ENCRYPTION_KEY_PREVIOUS` | No          | —                       | The old key during a rotation, so Kova can still read values the CLI hasn't re-encrypted yet. Rotation needs two restarts; see [Encryption Key Rotation](/docs/security/encryption-key-rotation/).                                             |
+| `KOVA_AUTH_SECRET`             | No          | Derived from the key    | Secret for sign-in sessions and share passcode cookies. When unset, Kova derives it from `KOVA_ENCRYPTION_KEY`, so rotating that key signs everyone out. Set it (32+ characters, for example `openssl rand -hex 32`) to keep the two separate. |
+| `KOVA_BASE_URL`                | Recommended | `http://localhost:3000` | Public origin for cookies, the Passkeys RP ID, OIDC callbacks, CORS rules, and `/s/:token` links. Must match the browser address exactly.                                                                                                      |
+| `KOVA_PORT`                    | No          | `3000`                  | HTTP port Kova listens on.                                                                                                                                                                                                                     |
+| `NODE_ENV`                     | No          | `development`           | The Docker image sets `production`. Production trusts only the `KOVA_BASE_URL` origin, enables sign-in rate limits, and sends HSTS over HTTPS. Leave it alone unless you run from source.                                                      |
 
 ## Database
 
-| Variable                | Required | Default          | Purpose                                                                                                                                       |
-| :---------------------- | :------- | :--------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `KOVA_DB_PATH`          | No       | `./data/kova.db` | Local SQLite file (WAL mode). The Docker image sets `/data/kova.db`.                                                                          |
-| `KOVA_TURSO_URL`        | No       | —                | Remote libSQL / Turso database URL. When set, Kova uses it instead of `KOVA_DB_PATH`. See [Turso / libSQL](/docs/self-hosting/turso-libsql/). |
-| `KOVA_TURSO_AUTH_TOKEN` | No       | —                | Auth token for `KOVA_TURSO_URL`.                                                                                                              |
+| Variable                | Required | Default                         | Purpose                                                                                                                                                              |
+| :---------------------- | :------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KOVA_DB_PATH`          | No       | `./data/kova.db`                | Local SQLite file (WAL mode). The Docker image sets `/data/kova.db`.                                                                                                 |
+| `KOVA_TURSO_URL`        | No       | —                               | Remote libSQL / Turso database URL. When set, Kova uses it instead of `KOVA_DB_PATH`. See [Turso / libSQL](/docs/self-hosting/turso-libsql/).                        |
+| `KOVA_TURSO_AUTH_TOKEN` | No       | —                               | Auth token for `KOVA_TURSO_URL`.                                                                                                                                     |
+| `KOVA_BACKUP_DIR`       | No       | `backups/` next to the database | Where scheduled and manual database backups are written. With the Docker image that's `/data/backups`. See [Backups & Restore](/docs/self-hosting/backups-restore/). |
 
 ## Network & reverse proxy
 
@@ -60,21 +61,21 @@ Boolean variables accept `true` or `1`; anything else, including an empty value,
 
 ## Accounts & sign-in
 
-| Variable                           | Required | Default      | Purpose                                                                                                                         |
-| :--------------------------------- | :------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| `KOVA_ADMIN_EMAIL`                 | No       | —            | Creates the first Admin on startup when no users exist, so `/setup` is never exposed. Recommended on public hosts.              |
-| `KOVA_ADMIN_PASSWORD`              | No       | —            | Password for that Admin: 12+ characters with upper and lower case, a digit, and a symbol.                                       |
-| `KOVA_OIDC_ISSUER`                 | No       | —            | OIDC issuer URL (Authentik, Authelia, Pocket ID, Keycloak, Okta). OIDC turns on when the issuer, client ID, and secret are set. |
-| `KOVA_OIDC_CLIENT_ID`              | No       | —            | OIDC client ID.                                                                                                                 |
-| `KOVA_OIDC_CLIENT_SECRET`          | No       | —            | OIDC client secret.                                                                                                             |
-| `KOVA_OIDC_NAME`                   | No       | `OIDC / SSO` | Button label on the sign-in screen.                                                                                             |
-| `KOVA_OIDC_AUTO_PROVISION`         | No       | `false`      | Creates unknown OIDC users as **Member** with no bucket access until an Admin grants it.                                        |
-| `KOVA_OIDC_ALLOW_IMPLICIT_LINKING` | No       | `false`      | Lets an OIDC sign-in link to an existing password account with the same email.                                                  |
+| Variable                           | Required | Default      | Purpose                                                                                                                                                                                                                       |
+| :--------------------------------- | :------- | :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KOVA_ADMIN_EMAIL`                 | No       | —            | Creates the first Admin on startup when no users exist, so `/setup` is never exposed. Recommended on public hosts.                                                                                                            |
+| `KOVA_ADMIN_PASSWORD`              | No       | —            | Password for that Admin: 12+ characters with upper and lower case, a digit, and a symbol.                                                                                                                                     |
+| `KOVA_OIDC_ISSUER`                 | No       | —            | OIDC issuer URL (Authentik, Authelia, Pocket ID, Keycloak, Okta). OIDC turns on when the issuer, client ID, and secret are set.                                                                                               |
+| `KOVA_OIDC_CLIENT_ID`              | No       | —            | OIDC client ID.                                                                                                                                                                                                               |
+| `KOVA_OIDC_CLIENT_SECRET`          | No       | —            | OIDC client secret.                                                                                                                                                                                                           |
+| `KOVA_OIDC_NAME`                   | No       | `OIDC / SSO` | Button label on the sign-in screen.                                                                                                                                                                                           |
+| `KOVA_OIDC_AUTO_PROVISION`         | No       | `false`      | Creates unknown OIDC users as **Member** with no bucket access until an Admin grants it.                                                                                                                                      |
+| `KOVA_OIDC_ALLOW_IMPLICIT_LINKING` | No       | `true`       | Lets an OIDC sign-in link to an existing Kova user with the same email, so users an Admin created can sign in with SSO. The identity provider must assert `email_verified` for that address. Set `false` to turn linking off. |
 
 ## Transfers & operations
 
-| Variable                      | Required | Default | Purpose                                                                                                                                                                      |
-| :---------------------------- | :------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `KOVA_MAX_UPLOAD_CONCURRENCY` | No       | `4`     | How many parts of one multipart upload the web uploader sends at the same time (`1`–`16`). Lower it on slow links, raise it on fast ones.                                    |
-| `KOVA_ACCESS_LOG`             | No       | `true`  | Writes one structured log line per HTTP request to stdout (`docker logs kova`). Set `false` to turn it off.                                                                  |
-| `KOVA_METRICS_TOKEN`          | No       | —       | Bearer token for `GET /api/metrics` (Prometheus format). Send it as `Authorization: Bearer <token>`. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/#metrics). |
+| Variable                      | Required | Default | Purpose                                                                                                                                                                                                                                         |
+| :---------------------------- | :------- | :------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KOVA_MAX_UPLOAD_CONCURRENCY` | No       | `4`     | How many parts of one multipart upload the web uploader sends at the same time (`1`–`16`). Lower it on slow links, raise it on fast ones.                                                                                                       |
+| `KOVA_ACCESS_LOG`             | No       | `true`  | Writes one JSON line per HTTP request to stdout (`docker logs kova`) with the method, route, status, duration, user ID, and request ID. Successful health checks aren't logged. Set `false` or `0` to turn it off.                              |
+| `KOVA_METRICS_TOKEN`          | No       | —       | Bearer token (16+ characters) for `GET /api/metrics` (Prometheus format), sent as `Authorization: Bearer <token>`. When unset, only a signed-in Admin can read metrics. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/#metrics). |
