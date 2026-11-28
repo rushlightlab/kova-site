@@ -13,7 +13,7 @@ Kova publishes a public distroless container image to GHCR, so Coolify's **Docke
 
 1. In your Coolify project, choose **+ New → Docker Image**.
 
-2. Set the image to `ghcr.io/rushlightlab/kova:0.1.0`.
+2. Set the image to `ghcr.io/rushlightlab/kova:0.1`.
 
 3. Open **General** and set **Ports Exposes** to `3000`.
 
@@ -23,14 +23,14 @@ Kova publishes a public distroless container image to GHCR, so Coolify's **Docke
 
    ```dotenv
    KOVA_BASE_URL=https://kova.example.com
-   # Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+   # Generate once with: openssl rand -hex 32
    KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
    KOVA_ADMIN_EMAIL=you@example.com
    KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
    KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32
    ```
 
-   Keep a backup of `KOVA_ENCRYPTION_KEY` outside Coolify. See [Trusted proxy](#trusted-proxy) for `<coolify-proxy-ip>`.
+   Generate the key once and save it in your password manager. Coolify keeps it with the resource, so restarts and redeploys reuse it. See [Trusted proxy](#trusted-proxy) for `<coolify-proxy-ip>`.
 
 6. Open **Domains** and add `https://kova.example.com:3000` (`https://` enables Let's Encrypt TLS; `:3000` tells Coolify which container port receives proxy traffic).
 
@@ -51,10 +51,13 @@ docker inspect <kova-container> \
 
 Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
 
-<Aside type="caution" title="Pin version tags in production">
-  Coolify pulls the configured image reference on **Restart** / **Redeploy**. Using a pinned tag
-  like `:0.1.0` instead of `:latest` ensures an ordinary restart never upgrades versions
-  unexpectedly before you back up `/data/kova.db`.
+## Upgrade
+
+Coolify pulls the configured image on **Redeploy**. With `:0.1`, a redeploy picks up the newest `0.1.x` release; for a new minor version, change the image to the new tag (for example `:0.2`) and click **Redeploy**. Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)). The environment variables and `/data` volume carry over.
+
+<Aside type="caution" title="Avoid :latest in production">
+  Use `:0.1` (patch updates only) or an exact tag like `:0.1.0`. With `:latest`, an ordinary
+  redeploy can jump to a new minor version before you've taken a backup.
 </Aside>
 
 ## Docker Compose instead
