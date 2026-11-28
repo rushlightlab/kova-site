@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # Full history so Starlight's "Last updated" dates are correct
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.5"
@@ -23,3 +25,5 @@ jobs:
       - run: bun run format:check
       - run: bun run lint
       - run: bun run build
+      - name: Check internal links and anchors
+        run: bun run check:links

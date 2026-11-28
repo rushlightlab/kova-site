@@ -10,7 +10,9 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "check:links": "bun scripts/check-links.mjs",
+    "deploy": "bun run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@oxlint/plugins": "1.95.0",
     "oxfmt": "0.80.0",
-    "oxlint": "1.95.0"
+    "oxlint": "1.95.0",
+    "wrangler": "4.169.0"
   }
 }
