@@ -1,0 +1,3 @@
+# Permanent redirects (Cloudflare Workers Static Assets / Pages)
+/docs  /docs/getting-started/quickstart/  301
+/docs/ /docs/getting-started/quickstart/  301

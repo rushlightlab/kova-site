@@ -34,7 +34,7 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: "kova",
+      title: "Kova",
       description:
         "Your buckets. One clean view. Self-hosted S3 & R2 object storage client in one container.",
       logo: {
@@ -42,6 +42,10 @@ export default defineConfig({
         dark: "./src/assets/kova-mark-dark.svg",
       },
       favicon: "/favicon.svg",
+      editLink: {
+        baseUrl: "https://github.com/rushlightlab/kova-site/edit/main/",
+      },
+      lastUpdated: true,
       social: [
         {
           icon: "github",
