@@ -1,0 +1,64 @@
+---
+title: Build from source
+description: Build Kova's multi-stage distroless Docker image yourself or run the local Bun + Vite development servers.
+---
+
+Kova's published GHCR image is built directly from `Dockerfile` in the repository root. Build it yourself if you need custom patches or want to develop locally.
+
+## Prerequisites
+
+- **Docker Buildx** (with `DOCKER_BUILDKIT=1`), for building the multi-stage container image.
+- **Bun 1.4+** (`bun@1.4.5` pinned in `package.json`), for running tests or the local development servers.
+
+## Build and run the Docker image
+
+```bash
+git clone https://github.com/rushlightlab/kova.git
+cd kova
+docker build -t kova:local .
+```
+
+The `Dockerfile` runs four stages—dependency install (`oven/bun:1.4.5-alpine`), Vite + React Compiler SPA build, Bun server bundle, and a minimal `oven/bun:1.4.5-distroless` runtime running as `nonroot` (`65532:65532`). You can also run the test stage inside Docker before packing:
+
+```bash
+docker build --target test -t kova:test .
+```
+
+Start your local build with hardened flags:
+
+```bash
+docker run -d --name kova \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:3000:3000 \
+  -v kova_data:/data \
+  -e KOVA_BASE_URL="http://localhost:3000" \
+  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  kova:local
+```
+
+## Development servers
+
+To run Kova in watch mode without Docker:
+
+```bash
+bun install
+cp .env.example .env
+# Generate and set KOVA_ENCRYPTION_KEY in .env
+bun run dev
+```
+
+Turborepo starts:
+
+- `@kova/server` API on `http://localhost:3000` (with SQLite stored at `KOVA_DB_PATH`)
+- `@kova/web` Vite dev server on `http://localhost:5173` (proxying `/api/*` and `/s/*` to `:3000`)
+
+Run the full workspace verification suite anytime with:
+
+```bash
+bun run format:check
+bun run lint
+bun run typecheck
+bun run test
+bun run build
+```

@@ -1,67 +1,404 @@
 /* Kova Architectural Starlight Theme — Concrete / Obsidian + Signal */
-:root {
-  --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --sl-font-mono: "DM Mono", ui-monospace, monospace;
-  --sl-sidebar-width: 16rem;
-  --sl-content-width: 48rem;
-}
 
-/* Light Mode — Architectural Concrete & Pure White */
-:root[data-theme="light"] {
-  --sl-color-bg: #ffffff;
-  --sl-color-bg-nav: #e6e8e6;
-  --sl-color-bg-sidebar: #e6e8e6;
-  --sl-color-bg-inline-code: #f4f5f4;
-  --sl-color-hairline-light: rgba(26, 29, 27, 0.1);
-  --sl-color-hairline-shade: rgba(26, 29, 27, 0.1);
-  --sl-color-white: #1a1d1b;
-  --sl-color-gray-1: #1a1d1b;
-  --sl-color-gray-2: #3b403d;
-  --sl-color-gray-3: #595e5a;
-  --sl-color-gray-4: #8a908b;
-  --sl-color-gray-5: rgba(26, 29, 27, 0.14);
-  --sl-color-gray-6: #f4f5f4;
-  --sl-color-accent-low: rgba(255, 90, 31, 0.1);
-  --sl-color-accent: #ff5a1f;
-  --sl-color-accent-high: #c83e0e;
-}
-
-/* Dark Mode — Mineral Obsidian & Elevated Ink */
+:root,
 :root[data-theme="dark"] {
+  --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-heading: "Syne", ui-sans-serif, sans-serif;
+  --sl-font-mono: "DM Mono", ui-monospace, monospace;
+  --sl-font-code: "DM Mono", ui-monospace, monospace;
+  --sl-nav-height: 3.5rem;
+  --sl-sidebar-width: 16rem;
+  --sl-content-width: 50rem;
+
+  /* Mineral Obsidian Palette */
+  --sl-color-black: #111312;
   --sl-color-bg: #181b19;
   --sl-color-bg-nav: #111312;
   --sl-color-bg-sidebar: #111312;
-  --sl-color-bg-inline-code: #242926;
-  --sl-color-hairline-light: rgba(236, 239, 236, 0.1);
-  --sl-color-hairline-shade: rgba(236, 239, 236, 0.1);
+  --sl-color-bg-inline-code: #232825;
   --sl-color-white: #ecefec;
   --sl-color-gray-1: #ecefec;
   --sl-color-gray-2: #c5cbc6;
   --sl-color-gray-3: #969c97;
   --sl-color-gray-4: #6a706c;
-  --sl-color-gray-5: rgba(236, 239, 236, 0.14);
-  --sl-color-gray-6: #1f2321;
-  --sl-color-accent-low: rgba(255, 103, 48, 0.14);
+  --sl-color-gray-5: #2c312e;
+  --sl-color-gray-6: #1e2220;
+  --sl-color-gray-7: #151816;
+  --sl-color-hairline-light: rgba(236, 239, 236, 0.1);
+  --sl-color-hairline: rgba(236, 239, 236, 0.1);
+  --sl-color-hairline-shade: rgba(236, 239, 236, 0.08);
+  --sl-color-accent-low: #2d1710;
   --sl-color-accent: #ff6730;
   --sl-color-accent-high: #ff8a5c;
+  --sl-color-text: #c5cbc6;
+  --sl-color-text-accent: #ff8a5c;
+  --sl-color-text-invert: #111312;
+  --sl-color-backdrop-overlay: rgba(0, 0, 0, 0.65);
+
+  --sl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --sl-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --sl-shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.45);
 }
 
+:root[data-theme="light"] {
+  --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-heading: "Syne", ui-sans-serif, sans-serif;
+  --sl-font-mono: "DM Mono", ui-monospace, monospace;
+  --sl-font-code: "DM Mono", ui-monospace, monospace;
+  --sl-nav-height: 3.5rem;
+  --sl-sidebar-width: 16rem;
+  --sl-content-width: 50rem;
+
+  /* Architectural Concrete Palette */
+  --sl-color-black: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #e6e8e6;
+  --sl-color-bg-sidebar: #e6e8e6;
+  --sl-color-bg-inline-code: #eef0ee;
+  --sl-color-white: #1a1d1b;
+  --sl-color-gray-1: #1a1d1b;
+  --sl-color-gray-2: #3b403d;
+  --sl-color-gray-3: #595e5a;
+  --sl-color-gray-4: #8a908b;
+  --sl-color-gray-5: #d0d4d0;
+  --sl-color-gray-6: #eff1ef;
+  --sl-color-gray-7: #f7f8f7;
+  --sl-color-hairline-light: rgba(26, 29, 27, 0.1);
+  --sl-color-hairline: rgba(26, 29, 27, 0.1);
+  --sl-color-hairline-shade: rgba(26, 29, 27, 0.1);
+  --sl-color-accent-low: #fff0ea;
+  --sl-color-accent: #ff5a1f;
+  --sl-color-accent-high: #c83e0e;
+  --sl-color-text: #3b403d;
+  --sl-color-text-accent: #ff5a1f;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-backdrop-overlay: rgba(26, 29, 27, 0.45);
+
+  --sl-shadow-sm: 0 1px 2px rgba(26, 29, 27, 0.06);
+  --sl-shadow-md: 0 8px 20px rgba(26, 29, 27, 0.08);
+  --sl-shadow-lg: 0 22px 48px rgba(26, 29, 27, 0.14);
+}
+
+::selection {
+  background: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+/* Display typography matching concept landing & app shell */
+#_top,
+h1,
 .sl-markdown-content h1,
 .sl-markdown-content h2,
 .sl-markdown-content h3,
-.site-title {
+.sl-markdown-content h4 {
   font-family: "Syne", ui-sans-serif, sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  color: var(--sl-color-white);
 }
 
+#_top {
+  font-weight: 700;
+  margin-top: 0;
+}
+
+/* Header Brand Wordmark */
+.site-title {
+  gap: 0.625rem;
+  font-family: "Syne", ui-sans-serif, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  color: var(--sl-color-white);
+}
+
+.site-title:hover {
+  color: var(--sl-color-accent);
+}
+
+.site-title img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Header Search Trigger & Right Controls */
+site-search button[data-open-modal] {
+  border-radius: 0.45rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  background: var(--sl-color-bg);
+  font-family: var(--sl-font-mono);
+  font-size: 0.75rem;
+  color: var(--sl-color-gray-3);
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+site-search button[data-open-modal]:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+}
+
+site-search dialog {
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg);
+}
+
+/* Seamless Architectural Inset Reading Sheet on Desktop */
 @media (min-width: 50rem) {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    --sl-nav-height: 3.5rem;
+  }
+
+  header.header {
+    border-bottom: none;
+  }
+
+  .sidebar-pane {
+    border-inline-end: none;
+  }
+
   .main-frame {
     background: var(--sl-color-bg-sidebar);
+    min-height: 100vh;
   }
-  .main-pane {
+
+  .main-frame > .lg\:sl-flex {
     background: var(--sl-color-bg);
     border-top: 1px solid var(--sl-color-hairline-light);
     border-left: 1px solid var(--sl-color-hairline-light);
     border-top-left-radius: 0.75rem;
+    min-height: calc(100vh - var(--sl-nav-height));
   }
+
+  .main-pane {
+    background: transparent;
+  }
+
+  .content-panel + .content-panel {
+    border-top: 1px solid var(--sl-color-hairline-light);
+  }
+}
+
+@media (min-width: 72rem) {
+  .right-sidebar {
+    top: var(--sl-nav-height);
+    height: calc(100vh - var(--sl-nav-height));
+    padding-top: 1.5rem;
+    background: var(--sl-color-bg);
+    border-top: 1px solid var(--sl-color-hairline-light);
+    border-inline-start: none;
+  }
+}
+
+/* Left Sidebar Navigation — Syne Group Headers vs. Indented Menu Items */
+.sidebar-pane,
+.right-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sl-color-gray-5) transparent;
+}
+
+.sidebar-pane::-webkit-scrollbar,
+.right-sidebar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-pane::-webkit-scrollbar-thumb,
+.right-sidebar::-webkit-scrollbar-thumb {
+  background: var(--sl-color-gray-5);
+  border-radius: 999px;
+}
+
+.sidebar-content ul ul {
+  margin-left: 0.55rem;
+  padding-left: 0.65rem;
+  margin-top: 0.2rem;
+  border-left: 1px solid var(--sl-color-hairline-light);
+}
+
+.sidebar-content ul ul li {
+  border-inline-start: none;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.sidebar-content .top-level > li + li {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sl-color-hairline-shade);
+}
+
+.sidebar-content summary {
+  padding: 0.25rem 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.sidebar-content summary .large {
+  font-family: "Syne", ui-sans-serif, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  color: var(--sl-color-white);
+}
+
+.sidebar-content summary .caret {
+  color: var(--sl-color-gray-4);
+}
+
+.sidebar-content a {
+  font-family: var(--sl-font);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--sl-color-gray-3);
+  border-radius: 0.375rem;
+  padding: 0.36rem 0.6rem;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.sidebar-content a:hover,
+.sidebar-content a:focus {
+  color: var(--sl-color-white);
+  background-color: var(--sl-color-gray-6);
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background-color: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font-weight: 500;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px var(--sl-color-hairline-light);
+}
+
+.sidebar-content a[aria-current="page"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sl-color-accent);
+  flex-shrink: 0;
+}
+
+/* Right Sidebar "On this page" TOC */
+.right-sidebar h2 {
+  font-family: var(--sl-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sl-color-gray-3);
+}
+
+starlight-toc a {
+  font-family: var(--sl-font-mono);
+  font-size: 0.75rem;
+  color: var(--sl-color-gray-3);
+  transition: color 140ms ease;
+}
+
+starlight-toc a:hover {
+  color: var(--sl-color-white);
+}
+
+starlight-toc a[aria-current="true"] {
+  color: var(--sl-color-text-accent);
+  font-weight: 500;
+}
+
+/* Prose, Inline Code, Tables & Architectural Components */
+.sl-markdown-content {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.84em;
+  padding: 0.14em 0.42em;
+  border-radius: 0.35rem;
+  background-color: var(--sl-color-bg-inline-code);
+  border: 1px solid var(--sl-color-hairline-light);
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content table {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  border-collapse: collapse;
+}
+
+.sl-markdown-content th {
+  font-family: var(--sl-font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sl-color-gray-3);
+  background: var(--sl-color-gray-7);
+}
+
+.sl-markdown-content td :not(pre) > code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sl-markdown-content th,
+.sl-markdown-content td {
+  border-color: var(--sl-color-hairline-light);
+}
+
+@media (min-width: 48rem) {
+  .sl-markdown-content table {
+    display: table;
+    width: 100%;
+  }
+}
+
+/* Expressive Code & Tabs / Callouts / Pagination */
+.expressive-code .frame {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(236, 239, 236, 0.12);
+  box-shadow: none;
+}
+
+starlight-tabs .tablist-wrapper {
+  border-bottom-color: var(--sl-color-hairline-light);
+}
+
+starlight-tabs [role="tab"] {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8rem;
+}
+
+.starlight-aside {
+  border-radius: 0.75rem;
+}
+
+.pagination-links a,
+.sl-link-card {
+  border-radius: 0.75rem;
+  border-color: var(--sl-color-hairline-light);
+  background: var(--sl-color-gray-7);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.pagination-links a:hover,
+.sl-link-card:hover {
+  border-color: var(--sl-color-accent);
 }

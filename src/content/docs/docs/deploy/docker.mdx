@@ -1,0 +1,74 @@
+---
+title: Docker
+description: Run Kova with docker run locally or hardened behind a reverse proxy.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Use `docker run` when trying Kova locally or deploying onto a host that already has Caddy, Nginx, or Traefik running.
+
+## Quick local run
+
+```bash
+docker run -d --name kova \
+  --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  -v kova_data:/data \
+  -e KOVA_BASE_URL="http://localhost:3000" \
+  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  ghcr.io/rushlightlab/kova:0.1.0
+```
+
+Open `http://localhost:3000/setup` to create your Admin account. If you are connecting to local MinIO, Garage, or RustFS on localhost/LAN, also add `-e KOVA_ALLOW_PRIVATE_ENDPOINTS=true`.
+
+## Hardened production run
+
+Because Kova ships as a distroless image running as non-root `65532:65532`, it runs cleanly with a read-only root filesystem and zero Linux capabilities:
+
+```bash
+docker run -d --name kova \
+  --restart unless-stopped \
+  --read-only \
+  --tmpfs /tmp \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --stop-timeout 15 \
+  -p 127.0.0.1:3000:3000 \
+  -v kova_data:/data \
+  -e KOVA_BASE_URL="https://kova.example.com" \
+  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  -e KOVA_ADMIN_EMAIL="admin@example.com" \
+  -e KOVA_ADMIN_PASSWORD="Replace-With-Strong-12+-Char-Password!" \
+  -e KOVA_TRUSTED_PROXIES="127.0.0.1,10.0.0.0/8,172.16.0.0/12" \
+  ghcr.io/rushlightlab/kova:0.1.0
+```
+
+<Aside type="note" title="Bind mounts require UID 65532">
+  Named Docker volumes (`kova_data:/data`) initialize automatically with `65532:65532` ownership. If
+  you bind-mount a host directory (`./kova-data:/data`), create and chown it first: `mkdir -p
+  kova-data && chown -R 65532:65532 kova-data`.
+</Aside>
+
+## Healthcheck & readiness
+
+Kova bakes a native `HEALTHCHECK` calling `GET /api/health` on port `3000` (returns `{"status":"ok","db":"ok"}`):
+
+```bash
+curl -fsS http://127.0.0.1:3000/api/health
+```
+
+## Upgrade
+
+Back up `/data/kova.db` (see [Backups & Key Rotation](/docs/self-hosting/backups-restore/)), pull the new version tag, and recreate the container while keeping the same `KOVA_ENCRYPTION_KEY` and `kova_data` volume:
+
+```bash
+docker pull ghcr.io/rushlightlab/kova:0.1.0
+docker stop kova && docker rm kova
+# Re-run docker run with the same kova_data volume and KOVA_ENCRYPTION_KEY
+```
+
+## Troubleshooting
+
+- **Cannot reach container on port `3000`:** Check `docker ps` and `docker logs kova`. Ensure `KOVA_ENCRYPTION_KEY` is at least 32 decoded bytes (64 hex characters or 44-char base64).
+- **`INVALID_ORIGIN` on login:** `KOVA_BASE_URL` must match the exact scheme, hostname, and port in your browser address bar.
+- **`Access blocked to private/loopback endpoints`:** Set `KOVA_ALLOW_PRIVATE_ENDPOINTS=true` if adding local MinIO, Garage, or RustFS endpoints.

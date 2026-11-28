@@ -13,6 +13,7 @@ import "@fontsource/dm-mono/latin-400.css";
 import "@fontsource/dm-mono/latin-ext-400.css";
 import "@fontsource/dm-mono/latin-500.css";
 import "@fontsource/dm-mono/latin-ext-500.css";
+import "../styles/landing.css";
 
 const providers = [
   "AWS S3",
@@ -24,7 +25,6 @@ const providers = [
   "DigitalOcean Spaces",
   "Wasabi",
   "Hetzner",
-  "Any S3 Endpoint",
 ];
 ---
 
@@ -56,7 +56,11 @@ const providers = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
       (function () {
-        var pref = localStorage.getItem("starlight-theme") || "";
+        var pref = "";
+
+        try {
+          pref = localStorage.getItem("starlight-theme") || "";
+        } catch {}
 
         var dark =
           pref === "dark" ||
@@ -65,206 +69,661 @@ const providers = [
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
-    <style>
-      :root[data-theme="light"] {
-        --bg: #e6e8e6;
-        --sheet: #ffffff;
-        --ink: #1a1d1b;
-        --muted: #595e5a;
-        --border: rgba(26, 29, 27, 0.12);
-        --signal: #ff5a1f;
-      }
-      :root[data-theme="dark"] {
-        --bg: #111312;
-        --sheet: #181b19;
-        --ink: #ecefec;
-        --muted: #969c97;
-        --border: rgba(236, 239, 236, 0.12);
-        --signal: #ff6730;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-        line-height: 1.5;
-      }
-      .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-      header {
-        display: flex; align-items: center; justify-content: space-between;
-        height: 64px; border-bottom: 1px solid var(--border);
-      }
-      .brand {
-        display: inline-flex; align-items: center; gap: 10px;
-        font-family: "Syne", sans-serif; font-weight: 800; font-size: 20px;
-        color: var(--ink); text-decoration: none; letter-spacing: -0.02em;
-      }
-      nav { display: flex; align-items: center; gap: 18px; font-family: "DM Mono", monospace; font-size: 12px; }
-      nav a { color: var(--muted); text-decoration: none; }
-      nav a:hover { color: var(--ink); }
-      .btn {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 10px 16px; border-radius: 8px; text-decoration: none;
-        font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
-      }
-      .btn-signal { background: var(--signal); color: #fff; font-family: "Syne", sans-serif; }
-      .btn-outline { background: var(--sheet); color: var(--ink); border-color: var(--border); font-family: "DM Mono", monospace; font-weight: 500; }
-      .hero { padding: 72px 0 56px; display: grid; gap: 40px; align-items: center; }
-      @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 0.9fr; } }
-      h1 {
-        font-family: "Syne", sans-serif; font-size: clamp(2.25rem, 4vw, 3.5rem);
-        line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px;
-      }
-      .lead { color: var(--muted); font-size: 16px; margin: 0 0 28px; max-width: 48ch; }
-      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
-      .sheet {
-        background: var(--sheet); border: 1px solid var(--border);
-        border-radius: 12px; padding: 24px;
-      }
-      .mono { font-family: "DM Mono", monospace; font-size: 12px; }
-      .grid-2 { display: grid; gap: 16px; margin: 48px 0; }
-      @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-      .kicker { font-family: "DM Mono", monospace; font-size: 11px; color: var(--signal); text-transform: uppercase; letter-spacing: 0.08em; }
-      h2 { font-family: "Syne", sans-serif; margin: 8px 0 6px; font-size: 20px; letter-spacing: -0.02em; }
-      pre {
-        margin: 16px 0 0; padding: 16px; border-radius: 8px;
-        background: var(--bg); border: 1px solid var(--border);
-        overflow-x: auto; font-family: "DM Mono", monospace; font-size: 12px;
-      }
-      .providers { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 64px; }
-      .pill {
-        padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
-        background: var(--sheet); font-family: "DM Mono", monospace; font-size: 11px; color: var(--muted);
-      }
-      footer {
-        border-top: 1px solid var(--border); padding: 28px 0;
-        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-        font-family: "DM Mono", monospace; font-size: 12px; color: var(--muted);
-      }
-      footer a { color: var(--ink); text-decoration: none; }
-    </style>
   </head>
   <body>
-    <div class="container">
-      <header>
-        <a href="/" class="brand">
-          <svg width="24" height="24" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-            <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"/>
-            <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"/>
-            <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"/>
-            <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"/>
+    <!-- Sticky Architectural Header -->
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a href="#top" class="kova-brand">
+          <svg viewBox="0 0 64 64" class="kova-mark" fill="currentColor" aria-hidden="true">
+            <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
+            <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
+            <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
+            <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45" />
           </svg>
           <span>kova</span>
         </a>
-        <nav>
-          <a href="#features">what it does</a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#moments" class="nav-hide-xs">what it does</a>
+          <a href="#providers" class="nav-hide-xs">providers</a>
           <a href="#deploy">deploy</a>
           <a href="/docs/getting-started/quickstart/">docs</a>
-          <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">github ↗</a>
-          <button id="theme-btn" type="button" class="btn btn-outline" style="padding: 6px 10px; font-size: 11px;">theme</button>
-          <a href="/docs/getting-started/quickstart/" class="btn btn-signal" style="padding: 7px 12px;">Get started</a>
+          <a
+            href="https://github.com/rushlightlab/kova"
+            target="_blank"
+            rel="noreferrer"
+            class="nav-hide-md"
+          >
+            github ↗
+          </a>
         </nav>
-      </header>
 
-      <section class="hero">
-        <div>
-          <div class="kicker">Open-source · MIT · Single container</div>
-          <h1>Your buckets. One clean view.</h1>
-          <p class="lead">
-            Browse, preview, edit, and share objects across Cloudflare R2, AWS S3,
-            Backblaze B2, MinIO, Garage, and RustFS—without multi-container bloat
-            or exposing storage keys.
-          </p>
-          <div class="cta-row">
-            <a href="#deploy" class="btn btn-signal">Deploy with Docker</a>
-            <a href="/docs/getting-started/quickstart/" class="btn btn-outline">Read the docs →</a>
-          </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="Toggle light or dark theme"
+            title="Toggle theme"
+            class="theme-btn"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              class="theme-icon theme-icon-moon"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16.5 11.8A6.5 6.5 0 0 1 8.2 3.5a6.5 6.5 0 1 0 8.3 8.3Z" />
+            </svg>
+            <svg
+              viewBox="0 0 20 20"
+              class="theme-icon theme-icon-sun"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="3.5" />
+              <path
+                d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"
+              />
+            </svg>
+          </button>
+          <a href="/docs/getting-started/quickstart/" class="btn-signal-sm">Get started</a>
         </div>
-        <div class="sheet">
-          <div class="mono" style="color: var(--muted); margin-bottom: 12px;">
-            prod-r2 / assets / marketing /
-          </div>
-          <div class="mono" style="display: grid; gap: 8px;">
-            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
-              <span>hero-banner.webp</span><span style="color:var(--muted)">412 KB</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
-              <span>launch-notes.md</span><span style="color:var(--muted)">8.4 KB</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
-              <span>product-demo.mp4</span><span style="color:var(--muted)">84 MB</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="features" class="grid-2">
-        <div class="sheet">
-          <div class="kicker">01 / transfers</div>
-          <h2>Drop it in and walk away.</h2>
-          <p class="lead" style="margin:0; font-size:14px;">
-            Direct browser-to-S3 uploads with automatic multipart chunking, pause/resume,
-            1-click CORS setup, and a streaming proxy fallback when you can’t edit bucket CORS.
-          </p>
-        </div>
-        <div class="sheet">
-          <div class="kicker">02 / search &amp; shortcuts</div>
-          <h2>Find any file in milliseconds.</h2>
-          <p class="lead" style="margin:0; font-size:14px;">
-            Opt-in substring search across nested folders via ⌘K, Pinned Folders across
-            accounts, and keyboard-first navigation.
-          </p>
-        </div>
-        <div class="sheet">
-          <div class="kicker">03 / inspection</div>
-          <h2>Look and edit without downloading.</h2>
-          <p class="lead" style="margin:0; font-size:14px;">
-            Inline previews for 100+ formats—images, streaming video/audio, PDFs, fonts,
-            Markdown, CSV tables, and conflict-safe text editing with metadata controls.
-          </p>
-        </div>
-        <div class="sheet">
-          <div class="kicker">04 / access, sharing &amp; audit</div>
-          <h2>Send the link, keep the keys.</h2>
-          <p class="lead" style="margin:0; font-size:14px;">
-            Per-bucket/prefix team permissions, Passkeys &amp; OIDC, passcode-protected
-            scoped share links, and an append-only audit log with CSV/JSON export.
-          </p>
-        </div>
-      </section>
-
-      <section id="deploy" class="sheet">
-        <div class="kicker">One-command deploy</div>
-        <h2>Up and running in 30 seconds</h2>
-        <p class="lead" style="margin:0; font-size:13px;">
-          Bind loopback behind Caddy, Nginx, or Traefik, and pass <code>KOVA_ADMIN_EMAIL</code> / <code>KOVA_ADMIN_PASSWORD</code> on public or headless hosts.
-        </p>
-        <pre>docker run -d --name kova -p 127.0.0.1:3000:3000 \
-  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-  -e KOVA_BASE_URL="https://kova.example.com" \
-  -v kova_data:/data \
-  ghcr.io/rushlightlab/kova:latest</pre>
-      </section>
-
-      <div class="providers">
-        {providers.map((p) => <span class="pill">{p}</span>)}
       </div>
+    </header>
 
-      <footer>
-        <span>Built by <a href="https://rushlightlab.com/">Rushlight Lab</a> · MIT License</span>
+    <main id="top">
+      <!-- Flipped Showroom Hero matching current KovaShell + Inset Browser Sheet -->
+      <section class="hero-section">
+        <div class="wrap hero-grid">
+          <!-- Interactive Showroom Column -->
+          <div class="hero-showroom">
+            <div class="rise rise-1 app-window">
+              <div class="app-chrome">
+                <div class="chrome-dots">
+                  <span class="chrome-dot"></span>
+                  <span class="chrome-dot"></span>
+                  <span class="chrome-dot"></span>
+                  <span class="chrome-url" id="window-url">kova.host / prod-r2</span>
+                </div>
+                <span class="chrome-version">v0.1.0</span>
+              </div>
+
+              <div class="app-shell">
+                <!-- Left Rail: KovaShell + BrowserSidebar -->
+                <aside class="app-sidebar">
+                  <div>
+                    <div class="shell-brand-row">
+                      <span class="shell-brand">
+                        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                          <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
+                          <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
+                          <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
+                          <path
+                            d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z"
+                            fill-opacity="0.45"
+                          />
+                        </svg>
+                        <span>kova</span>
+                      </span>
+                    </div>
+
+                    <p class="side-label">Connections</p>
+                    <div class="conn-list" id="conn-list">
+                      <button type="button" data-conn="r2" class="conn-btn is-active">
+                        <span>prod-r2</span><span class="conn-tag">R2</span>
+                      </button>
+                      <button type="button" data-conn="s3" class="conn-btn">
+                        <span>backups-aws</span><span class="conn-tag">S3</span>
+                      </button>
+                      <button type="button" data-conn="minio" class="conn-btn">
+                        <span>homelab</span><span class="conn-tag">MI</span>
+                      </button>
+                    </div>
+
+                    <p class="side-label">Pinned</p>
+                    <div class="pinned-row" id="pinned-row">
+                      <span class="pinned-star">★</span><span>assets / releases</span>
+                    </div>
+
+                    <p class="side-label">Buckets (3)</p>
+                    <div class="bucket-list" id="bucket-list">
+                      <div class="bucket-item is-active">assets</div>
+                      <div class="bucket-item">media-public</div>
+                      <div class="bucket-item">archives</div>
+                    </div>
+                  </div>
+
+                  <div class="sidebar-foot">
+                    <span>Settings</span>
+                    <span>Ab</span>
+                  </div>
+                </aside>
+
+                <!-- Right Inset Browser Sheet matching current BrowserPage -->
+                <div class="app-inset-sheet">
+                  <div class="sheet-toolbar">
+                    <div class="sheet-crumb">
+                      <span id="crumb">assets › releases</span>
+                      <span class="pinned-star">★</span>
+                    </div>
+                    <div class="sheet-actions">
+                      <span class="tool-kbd">⌘K</span>
+                      <div class="tool-toggle" aria-hidden="true">
+                        <span class="tool-toggle-item is-on">List</span>
+                        <span class="tool-toggle-item">Grid</span>
+                      </div>
+                      <span class="tool-upload">+ Upload ▾</span>
+                    </div>
+                  </div>
+
+                  <div class="filter-bar">
+                    <div class="filter-pills" aria-hidden="true">
+                      <span class="filter-pill is-active">All</span>
+                      <span class="filter-pill">Images</span>
+                      <span class="filter-pill">Video</span>
+                      <span class="filter-pill">Docs</span>
+                    </div>
+                    <span class="filter-count" id="object-count">4 items · 142.1 MB</span>
+                  </div>
+
+                  <div class="object-head">
+                    <span>Name</span>
+                    <span>Size</span>
+                  </div>
+
+                  <div id="file-rows" class="file-rows">
+                    <div class="file-row">
+                      <span>thumbnails/</span><span class="file-size">—</span>
+                    </div>
+                    <div class="file-row is-selected">
+                      <span class="file-name">
+                        <span class="file-dot"></span>manifest.json
+                      </span>
+                      <span class="file-size">4.2 KB</span>
+                    </div>
+                    <div class="file-row">
+                      <span>launch-demo.mp4</span><span class="file-size">142 MB</span>
+                    </div>
+                    <div class="file-row">
+                      <span>og-cover.webp</span><span class="file-size">96 KB</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Overlapping Signal Card & Transfer Strip -->
+            <div class="showroom-overlap">
+              <div class="rise rise-3 transfer-card">
+                <div class="transfer-top">
+                  <span class="transfer-name">dataset-v4.parquet</span>
+                  <span class="transfer-pct">68%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill"></div>
+                </div>
+                <p class="transfer-sub">direct to bucket · resumable</p>
+              </div>
+
+              <a
+                href="/docs/guides/scoped-shares/"
+                title="Read Scoped Share Links guide"
+                class="rise rise-2 share-card"
+              >
+                <div class="share-top">
+                  <span>share a folder</span>
+                  <span class="share-badge">passcode · 24h</span>
+                </div>
+                <p class="share-url">
+                  <span>kova.host/s/9x4k2</span>
+                  <span class="share-arrow">↗</span>
+                </p>
+                <p class="share-foot">read-only · tracked · zero keys</p>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Copy Column -->
+          <div class="hero-copy">
+            <h1 class="hero-title">Your buckets.<br />One clean view.</h1>
+            <p class="hero-lead">
+              A self-hosted browser for AWS S3, Cloudflare R2, Backblaze B2, MinIO, Garage, and
+              RustFS that stays out of your way. Drop in a folder, jump to any file in milliseconds,
+              preview in place, and share a scoped link.
+            </p>
+            <div class="hero-actions">
+              <a href="#deploy" class="btn-signal-lg">Deploy with Docker</a>
+              <a href="/docs/getting-started/quickstart/" class="link-underline">
+                Read the docs →
+              </a>
+            </div>
+            <div class="hero-meta">
+              <span>Free &amp; open source</span>
+              <span class="meta-sep">·</span>
+              <span>Single container</span>
+              <span class="meta-sep">·</span>
+              <span>Zero telemetry</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Four Moments (Sharp 2x2 Architectural Grid) -->
+      <section id="moments" class="moments-section">
+        <div class="wrap">
+          <div class="moments-header">
+            <div>
+              <p class="kicker">what it does</p>
+              <h2 class="section-heading">A few moments you&apos;ll use every day.</h2>
+            </div>
+            <p class="moments-sub">
+              Built for how object storage actually works—faster than any cloud console, calmer
+              than a desktop sync tool.
+            </p>
+          </div>
+
+          <div class="moments-grid">
+            <div class="reveal moment-cell moment-left">
+              <p class="kicker">01 / transfers</p>
+              <h3>Drop it in and walk away.</h3>
+              <p class="moment-body">
+                Drag files or whole folders straight into the window. Large uploads stream directly
+                to your bucket with real progress, pause and resume, and automatic Proxy Fallback
+                when a bucket cannot serve browser CORS.
+              </p>
+            </div>
+
+            <div class="reveal moment-cell moment-right">
+              <p class="kicker">02 / search &amp; shortcuts</p>
+              <h3>Find any file in milliseconds.</h3>
+              <p class="moment-body">
+                Cloud consoles only filter by prefix. Hit <span class="inline-key">⌘K</span> for
+                built-in SQLite trigram search across nested folders, jump to pinned folders, or
+                switch connections—without running an external search server.
+              </p>
+            </div>
+
+            <div class="reveal moment-cell moment-left moment-bottom">
+              <p class="kicker">03 / inspection</p>
+              <h3>Look and edit without downloading.</h3>
+              <p class="moment-body">
+                100+ formats open in place—images (including HEIC &amp; TIFF), Range video/audio,
+                PDFs, Parquet, SQLite, 3D models, Markdown, and JSON. Edit text files directly with
+                ETag conflict protection so nothing is overwritten blindly.
+              </p>
+            </div>
+
+            <div class="reveal moment-cell moment-right moment-bottom">
+              <p class="kicker">04 / access, sharing &amp; audit</p>
+              <h3>Send the link, keep the keys.</h3>
+              <p class="moment-body">
+                Share a folder or upload dropbox with a passcode, expiry, and download limits, or
+                scope members to exact buckets and prefixes with Passkeys &amp; OIDC—backed by
+                AES-256-GCM credentials and an append-only audit log.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Deploy Section with Interactive Platform Tabs & Copy -->
+      <section id="deploy" class="deploy-section">
+        <div class="wrap deploy-grid">
+          <div class="deploy-copy">
+            <p class="kicker">deploy</p>
+            <h2 class="section-heading">One image.<br />Fifteen seconds.</h2>
+            <p class="deploy-desc">
+              Everything ships in one lightweight distroless container—embedded SQLite with WAL
+              mode, zero external database, and multi-arch builds. Mount{" "}
+              <span class="font-mono">/data</span>, set your encryption key, and bind port{" "}
+              <span class="font-mono">3000</span>.
+            </p>
+            <ul class="deploy-checks">
+              <li>
+                <span class="check-mark">✓</span>
+                <span>Multi-arch image (amd64 &amp; arm64)</span>
+              </li>
+              <li>
+                <span class="check-mark">✓</span>
+                <span>Works with Caddy, Nginx, Traefik, Dokploy &amp; Coolify</span>
+              </li>
+            </ul>
+            <div class="deploy-links">
+              <a href="/docs/deploy/docker/" class="deploy-pill-link">Docker</a>
+              <a href="/docs/deploy/docker-compose/" class="deploy-pill-link">Compose + Caddy</a>
+              <a href="/docs/deploy/dokploy/" class="deploy-pill-link">Dokploy</a>
+              <a href="/docs/deploy/coolify/" class="deploy-pill-link">Coolify</a>
+              <a href="/docs/deploy/build-from-source/" class="deploy-pill-link">Source</a>
+            </div>
+            <div class="deploy-guide-wrap">
+              <a href="/docs/getting-started/quickstart/" class="link-underline">
+                Read the full setup guide →
+              </a>
+            </div>
+          </div>
+
+          <div class="deploy-terminal-col">
+            <div class="terminal-card">
+              <div class="terminal-bar">
+                <div class="terminal-tabs">
+                  <button type="button" id="tab-docker" class="term-tab is-active">
+                    docker run
+                  </button>
+                  <button type="button" id="tab-compose" class="term-tab">compose.yml</button>
+                  <button type="button" id="tab-dokploy" class="term-tab">dokploy</button>
+                </div>
+                <button type="button" id="copy-btn" class="copy-btn">Copy</button>
+              </div>
+              <pre
+                id="code-docker"
+                class="terminal-pre"
+              ><span class="tok-sig">docker</span> run -d --name kova \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:3000:3000 \
+  -v kova_data:/data \
+  -e KOVA_BASE_URL=<span class="tok-str">http://localhost:3000</span> \
+  -e KOVA_ENCRYPTION_KEY=<span class="tok-str">"$(openssl rand -hex 32)"</span> \
+  ghcr.io/rushlightlab/kova:0.1.0</pre>
+              <pre
+                id="code-compose"
+                class="terminal-pre is-hidden"
+              ><span class="tok-sig">services:</span>
+  kova:
+    image: <span class="tok-str">ghcr.io/rushlightlab/kova:0.1.0</span>
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [<span class="tok-str">/tmp</span>]
+    cap_drop: [<span class="tok-str">ALL</span>]
+    security_opt: [<span class="tok-str">no-new-privileges:true</span>]
+    ports: [<span class="tok-str">"127.0.0.1:3000:3000"</span>]
+    volumes: [<span class="tok-str">"kova_data:/data"</span>]
+    environment:
+      KOVA_BASE_URL: <span class="tok-str">https://kova.example.com</span>
+      KOVA_ENCRYPTION_KEY: <span class="tok-str">$&#123;KOVA_ENCRYPTION_KEY&#125;</span></pre>
+              <pre
+                id="code-dokploy"
+                class="terminal-pre is-hidden"
+              ><span class="tok-sig">services:</span>
+  kova:
+    image: <span class="tok-str">ghcr.io/rushlightlab/kova:0.1.0</span>
+    restart: unless-stopped
+    volumes: [<span class="tok-str">"kova_data:/data"</span>]
+    environment:
+      KOVA_BASE_URL: <span class="tok-str">$&#123;KOVA_BASE_URL&#125;</span>
+      KOVA_ENCRYPTION_KEY: <span class="tok-str">$&#123;KOVA_ENCRYPTION_KEY&#125;</span>
+      KOVA_ADMIN_EMAIL: <span class="tok-str">$&#123;KOVA_ADMIN_EMAIL&#125;</span>
+      KOVA_ADMIN_PASSWORD: <span class="tok-str">$&#123;KOVA_ADMIN_PASSWORD&#125;</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Provider Compatibility Bar -->
+      <section id="providers" class="providers-section">
+        <div class="wrap providers-list">
+          {
+            providers.map((provider) => (
+              <>
+                <span>{provider}</span>
+                <span class="prov-slash">/</span>
+              </>
+            ))
+          }
+          <span class="prov-strong">any S3 endpoint</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
         <span>
-          <a href="/docs/getting-started/quickstart/">Docs</a> ·
-          <a href="https://github.com/rushlightlab/kova">GitHub</a>
+          Kova — a{" "}
+          <a href="https://rushlightlab.com/" class="footer-org">Rushlight Lab</a>{" "}
+          project. MIT.
         </span>
-      </footer>
-    </div>
+        <div class="footer-links">
+          <a href="/docs/getting-started/quickstart/">quickstart</a>
+          <a href="/docs/deploy/">deploy</a>
+          <a href="/docs/providers/overview/">providers</a>
+          <a href="/docs/guides/scoped-shares/">scoped shares</a>
+          <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">github</a>
+        </div>
+      </div>
+    </footer>
 
     <script is:inline>
-      document.getElementById("theme-btn")?.addEventListener("click", function () {
+      var datasets = {
+        r2: {
+          winUrl: "kova.host / prod-r2",
+          crumb: "assets › releases",
+          pinned: "assets / releases",
+          buckets: ["assets", "media-public", "archives"],
+          count: "4 items · 142.1 MB",
+          rows: [
+            ["thumbnails/", "—", false],
+            ["manifest.json", "4.2 KB", true],
+            ["launch-demo.mp4", "142 MB", false],
+            ["og-cover.webp", "96 KB", false],
+          ],
+        },
+        s3: {
+          winUrl: "kova.host / backups-aws",
+          crumb: "db-snapshots › 2026",
+          pinned: "db-snapshots / 2026",
+          buckets: ["db-snapshots", "audit-cold", "terraform-state"],
+          count: "4 items · 3.65 GB",
+          rows: [
+            ["daily/", "—", false],
+            ["prod-2026-11-24.sql.zst", "1.84 GB", true],
+            ["prod-2026-11-23.sql.zst", "1.81 GB", false],
+            ["checksums.sha256", "1.4 KB", false],
+          ],
+        },
+        minio: {
+          winUrl: "kova.host / homelab",
+          crumb: "media › raw",
+          pinned: "media / raw",
+          buckets: ["media", "docker-backups", "scratch"],
+          count: "4 items · 636.6 MB",
+          rows: [
+            ["studio-captures/", "—", false],
+            ["kova-walkthrough.mov", "612 MB", true],
+            ["brand-kit.zip", "24.6 MB", false],
+            ["README.md", "2.9 KB", false],
+          ],
+        },
+      };
+
+      document.querySelectorAll(".conn-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.dataset.conn;
+          var data = datasets[key];
+
+          if (!data) return;
+
+          var winUrlEl = document.getElementById("window-url");
+          var crumbEl = document.getElementById("crumb");
+          var pinnedEl = document.getElementById("pinned-row");
+          var bucketListEl = document.getElementById("bucket-list");
+          var countEl = document.getElementById("object-count");
+          var rowsEl = document.getElementById("file-rows");
+
+          if (winUrlEl) winUrlEl.textContent = data.winUrl;
+
+          if (crumbEl) crumbEl.textContent = data.crumb;
+
+          if (pinnedEl) {
+            pinnedEl.innerHTML =
+              '<span class="pinned-star">★</span><span>' + data.pinned + "</span>";
+          }
+
+          if (countEl) countEl.textContent = data.count;
+
+          if (bucketListEl) {
+            bucketListEl.innerHTML = data.buckets
+              .map(function (b, idx) {
+                return (
+                  '<div class="bucket-item' +
+                  (idx === 0 ? " is-active" : "") +
+                  '">' +
+                  b +
+                  "</div>"
+                );
+              })
+              .join("");
+          }
+
+          document.querySelectorAll(".conn-btn").forEach(function (b) {
+            b.classList.toggle("is-active", b.dataset.conn === key);
+          });
+
+          if (rowsEl) {
+            rowsEl.innerHTML = data.rows
+              .map(function (row) {
+                var name = row[0];
+                var size = row[1];
+                var active = row[2];
+
+                return active
+                  ? '<div class="file-row is-selected"><span class="file-name"><span class="file-dot"></span>' +
+                      name +
+                      '</span><span class="file-size">' +
+                      size +
+                      "</span></div>"
+                  : '<div class="file-row"><span>' +
+                      name +
+                      '</span><span class="file-size">' +
+                      size +
+                      "</span></div>";
+              })
+              .join("");
+            rowsEl.classList.remove("soft-fade");
+            void rowsEl.offsetWidth;
+            rowsEl.classList.add("soft-fade");
+          }
+        });
+      });
+
+      if (
+        "IntersectionObserver" in window &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15 },
+        );
+
+        document.querySelectorAll(".reveal").forEach(function (el, i) {
+          el.style.transitionDelay = (i % 2) * 70 + "ms";
+          io.observe(el);
+        });
+      } else {
+        document.querySelectorAll(".reveal").forEach(function (el) {
+          el.classList.add("in");
+        });
+      }
+
+      var activeTab = "docker";
+
+      function switchDeploy(tab) {
+        activeTab = tab;
+        ["docker", "compose", "dokploy"].forEach(function (name) {
+          var codeEl = document.getElementById("code-" + name);
+          var tabEl = document.getElementById("tab-" + name);
+
+          if (codeEl) codeEl.classList.toggle("is-hidden", name !== tab);
+
+          if (tabEl) tabEl.classList.toggle("is-active", name === tab);
+        });
+      }
+
+      document.getElementById("tab-docker")?.addEventListener("click", function () {
+        switchDeploy("docker");
+      });
+
+      document.getElementById("tab-compose")?.addEventListener("click", function () {
+        switchDeploy("compose");
+      });
+
+      document.getElementById("tab-dokploy")?.addEventListener("click", function () {
+        switchDeploy("dokploy");
+      });
+
+      document.getElementById("copy-btn")?.addEventListener("click", function () {
+        var codeEl = document.getElementById("code-" + activeTab);
+        var btn = document.getElementById("copy-btn");
+
+        if (!codeEl || !btn) return;
+        navigator.clipboard?.writeText((codeEl.textContent || "").trim()).catch(function () {});
+        btn.textContent = "Copied ✓";
+        btn.classList.add("is-copied");
+        setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-copied");
+        }, 1600);
+      });
+
+      document.getElementById("theme-toggle-btn")?.addEventListener("click", function (ev) {
         var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("starlight-theme", next);
+
+        var apply = function () {
+          document.documentElement.dataset.theme = next;
+
+          try {
+            localStorage.setItem("starlight-theme", next);
+          } catch {}
+        };
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (!document.startViewTransition || reduced) {
+          apply();
+
+          return;
+        }
+
+        var btn = ev.currentTarget || document.getElementById("theme-toggle-btn");
+        var rect = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+        var x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+        var y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+
+        var endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+
+        var transition = document.startViewTransition(apply);
+        transition.ready.then(function () {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                "circle(0px at " + x + "px " + y + "px)",
+                "circle(" + endRadius + "px at " + x + "px " + y + "px)",
+              ],
+            },
+            {
+              duration: 420,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        });
       });
     </script>
   </body>

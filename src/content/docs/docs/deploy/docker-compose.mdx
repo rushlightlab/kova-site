@@ -1,0 +1,128 @@
+---
+title: Docker Compose
+description: Run Kova on one server with hardened Docker Compose and optional Caddy automatic HTTPS.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Use Docker Compose when running directly on a Linux server or VPS. On Dokploy or Coolify, follow their pages instead—those panels manage their own edge proxy and must not publish host ports directly.
+
+## Prerequisites
+
+- Docker Engine with the Compose plugin (`docker compose`).
+- For HTTPS with Caddy: a domain whose DNS `A`/`AAAA` record points at the server, with ports `80` and `443` open.
+
+## Plain Compose
+
+Create `docker-compose.yml` matching Kova's hardened [example Compose file](https://github.com/rushlightlab/kova/blob/main/docker-compose.example.yml):
+
+```yaml title="docker-compose.yml"
+services:
+  kova:
+    image: ghcr.io/rushlightlab/kova:0.1.0
+    container_name: kova
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file: .env
+    volumes:
+      - kova_data:/data
+
+volumes:
+  kova_data:
+```
+
+Create `.env` next to it (restrict permissions to `chmod 600 .env` and never commit it to Git):
+
+```dotenv title=".env"
+KOVA_BASE_URL=http://localhost:3000
+KOVA_ENCRYPTION_KEY=replace-with-64-hex-chars-from-openssl-rand-hex-32
+# Recommended on public hosts (skips unauthenticated /setup):
+# KOVA_ADMIN_EMAIL=admin@example.com
+# KOVA_ADMIN_PASSWORD=Replace-With-Strong-12+-Char-Password!
+KOVA_ALLOW_PRIVATE_ENDPOINTS=false
+```
+
+Start Kova:
+
+```bash
+docker compose up -d
+```
+
+## HTTPS with Caddy
+
+To serve Kova over automatic Let's Encrypt HTTPS on one server, pair `kova` with Caddy on an internal Docker network (without exposing port `3000` publicly):
+
+```yaml title="docker-compose.yml"
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - kova
+
+  kova:
+    image: ghcr.io/rushlightlab/kova:0.1.0
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    env_file: .env
+    environment:
+      KOVA_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    volumes:
+      - kova_data:/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  kova_data:
+```
+
+Create `Caddyfile` alongside `docker-compose.yml`:
+
+```txt title="Caddyfile"
+kova.example.com {
+    reverse_proxy kova:3000
+}
+```
+
+Set `KOVA_BASE_URL=https://kova.example.com`, `KOVA_ADMIN_EMAIL`, and `KOVA_ADMIN_PASSWORD` in `.env`, then start both services:
+
+```bash
+docker compose up -d
+```
+
+<Aside type="tip" title="Passkeys work automatically">
+  Because Caddy terminates TLS for `https://kova.example.com` and `KOVA_BASE_URL` matches it,
+  WebAuthn Passkeys in **Profile & security** work out of the box.
+</Aside>
+
+## Upgrade
+
+Back up `/data/kova.db`, bump the image tag in `docker-compose.yml`, and recreate:
+
+```bash
+docker compose pull && docker compose up -d
+```

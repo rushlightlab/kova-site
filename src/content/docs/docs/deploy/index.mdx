@@ -1,0 +1,34 @@
+---
+title: Choose a deployment
+description: Pick how to run Kova — Docker, Docker Compose, Dokploy, Coolify, or a source build — and what every deployment needs.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Kova ships as one public image, `ghcr.io/rushlightlab/kova`, for `linux/amd64` and `linux/arm64`. Every method below runs that same multi-stage distroless image and differs only in who manages the container, the reverse proxy, and TLS.
+
+| Method                                               | Best when                                                             |
+| :--------------------------------------------------- | :-------------------------------------------------------------------- |
+| [Docker](/docs/deploy/docker/)                       | You want a quick trial, or already manage your own host reverse proxy |
+| [Docker Compose](/docs/deploy/docker-compose/)       | One VPS server with declarative config and optional Caddy TLS         |
+| [Dokploy](/docs/deploy/dokploy/)                     | You deploy services on a Dokploy host (Traefik + Let's Encrypt)       |
+| [Coolify](/docs/deploy/coolify/)                     | You deploy Docker images or Compose stacks on Coolify                 |
+| [Build from source](/docs/deploy/build-from-source/) | You need a custom build or want to run local Kova development servers |
+
+Not sure? Start with [Docker Compose](/docs/deploy/docker-compose/) (including the Caddy TLS setup) on a fresh VPS, or pick your panel above.
+
+## What every deployment needs
+
+- **A persistent volume at `/data`:** Stores `/data/kova.db` (SQLite with WAL mode). Without it, every redeploy starts empty. Kova runs as non-root UID/GID `65532`.
+- **Container port `3000`:** Route traffic to port `3000` (override only via `KOVA_PORT`). Keep host bindings on `127.0.0.1:3000:3000` whenever a reverse proxy terminates TLS.
+- **`KOVA_ENCRYPTION_KEY`:** A 32-byte hex or base64 secret (`openssl rand -hex 32`) kept outside `/data`. Encrypts every saved S3 access key and secret key with `AES-256-GCM`.
+- **`KOVA_BASE_URL`:** Set to the exact origin in your browser (for example `https://kova.example.com`). A mismatch causes auth origin errors and breaks WebAuthn Passkeys, OIDC callbacks, and `/s/:token` links.
+- **Headless Admin seed on public hosts:** Set `KOVA_ADMIN_EMAIL` and `KOVA_ADMIN_PASSWORD` (12+ chars with upper, lower, digit, and symbol) so `/setup` closes automatically before the container is reachable on the internet.
+- **TLS + `KOVA_TRUSTED_PROXIES`:** Required outside localhost for hardware Passkeys and secure cookies; set `KOVA_TRUSTED_PROXIES` strictly to your reverse proxy CIDR so rate limits and Activity Logs see real client IPs.
+- **Pinned version tag:** Use `:0.1.0` (images publish as `:X.Y.Z`, `:X.Y`, and `:latest`).
+
+<Aside type="caution" title="Security checklist before exposing Kova">
+  Never leave `/setup` unseeded on a public IP without `KOVA_ADMIN_EMAIL` and `KOVA_ADMIN_PASSWORD`,
+  and restrict `KOVA_TRUSTED_PROXIES` strictly to your proxy subnet—never `0.0.0.0/0` or overly
+  broad ranges. See [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/).
+</Aside>

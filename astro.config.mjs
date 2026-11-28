@@ -1,15 +1,42 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
+const SITE = process.env.SITE_URL ?? "https://kova.rushlightlab.com";
+
+const kovaCodeTheme = {
+  name: "kova-obsidian",
+  type: "dark",
+  colors: {
+    "editor.background": "#0f1210",
+    "editor.foreground": "#ecefec",
+  },
+  tokenColors: [
+    { scope: "comment", settings: { foreground: "#7a827d" } },
+    { scope: "string", settings: { foreground: "#7ee787" } },
+    { scope: "keyword", settings: { foreground: "#ff8a5c" } },
+    { scope: "storage.type", settings: { foreground: "#ff8a5c" } },
+    { scope: "entity.name.tag", settings: { foreground: "#ff8a5c" } },
+    { scope: "support.type.property-name", settings: { foreground: "#ff8a5c" } },
+    { scope: "entity.name.function", settings: { foreground: "#ffd66b" } },
+    { scope: "support.function", settings: { foreground: "#ffd66b" } },
+    { scope: "constant.numeric", settings: { foreground: "#f0c674" } },
+    { scope: "constant.language", settings: { foreground: "#ff8a5c" } },
+    { scope: "variable.parameter", settings: { foreground: "#ecefec" } },
+    { scope: "punctuation.definition.string", settings: { foreground: "#7ee787" } },
+    { scope: "punctuation", settings: { foreground: "#969c97" } },
+  ],
+};
+
 export default defineConfig({
-  site: "https://kova.rushlightlab.com",
+  site: SITE,
   integrations: [
     starlight({
-      title: "Kova",
+      title: "kova",
       description:
         "Your buckets. One clean view. Self-hosted S3 & R2 object storage client in one container.",
       logo: {
-        src: "./src/assets/kova-mark.svg",
+        light: "./src/assets/kova-mark.svg",
+        dark: "./src/assets/kova-mark-dark.svg",
       },
       favicon: "/favicon.svg",
       social: [
@@ -19,6 +46,27 @@ export default defineConfig({
           href: "https://github.com/rushlightlab/kova",
         },
       ],
+      expressiveCode: {
+        themes: [kovaCodeTheme],
+        styleOverrides: {
+          borderRadius: "0.75rem",
+          borderColor: "rgba(236, 239, 236, 0.12)",
+          codeFontFamily: '"DM Mono", ui-monospace, monospace',
+          uiFontFamily: '"DM Mono", ui-monospace, monospace',
+          frames: {
+            terminalBackground: "#0f1210",
+            terminalTitlebarBackground: "#161a18",
+            terminalTitlebarBorderBottomColor: "rgba(236, 239, 236, 0.1)",
+            editorBackground: "#0f1210",
+            editorTabBarBackground: "#161a18",
+            editorTabBarBorderColor: "rgba(236, 239, 236, 0.1)",
+            editorTabBarBorderBottomColor: "rgba(236, 239, 236, 0.1)",
+            editorActiveTabBackground: "#0f1210",
+            editorActiveTabIndicatorTopColor: "#ff6730",
+            shadowColor: "transparent",
+          },
+        },
+      },
       customCss: [
         "@fontsource/syne/latin-700.css",
         "@fontsource/syne/latin-ext-700.css",
@@ -42,6 +90,17 @@ export default defineConfig({
           items: [
             { label: "Quickstart", slug: "docs/getting-started/quickstart" },
             { label: "Environment Variables", slug: "docs/getting-started/environment-variables" },
+          ],
+        },
+        {
+          label: "Deploy",
+          items: [
+            { label: "Choose a deployment", slug: "docs/deploy" },
+            { label: "Docker", slug: "docs/deploy/docker" },
+            { label: "Docker Compose", slug: "docs/deploy/docker-compose" },
+            { label: "Dokploy", slug: "docs/deploy/dokploy" },
+            { label: "Coolify", slug: "docs/deploy/coolify" },
+            { label: "Build from source", slug: "docs/deploy/build-from-source" },
           ],
         },
         {

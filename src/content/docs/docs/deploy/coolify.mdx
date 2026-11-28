@@ -1,0 +1,56 @@
+---
+title: Coolify
+description: Deploy Kova on Coolify from the public GHCR image with persistent /data storage and HTTPS.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Kova publishes a public distroless container image to GHCR, so Coolify can deploy it directly with zero build step or registry credentials.
+
+## Steps
+
+<Steps>
+
+1. In your Coolify project, choose **+ New → Docker Image**.
+
+2. Set the image to `ghcr.io/rushlightlab/kova:0.1.0`.
+
+3. Open **General** and set **Ports Exposes** to `3000`.
+
+4. Open **Persistent Storage** and add a **Volume Mount**:
+   - **Destination Path:** `/data`
+
+5. Open **Environment Variables** and add runtime variables (make sure they are active at runtime):
+   - `KOVA_BASE_URL=https://kova.yourdomain.com`
+   - `KOVA_ENCRYPTION_KEY=<64-hex-chars-from-openssl-rand-hex-32>`
+   - `KOVA_ADMIN_EMAIL=you@yourdomain.com`
+   - `KOVA_ADMIN_PASSWORD=<strong-12+-char-password>`
+
+6. Open **Domains** and add `https://kova.yourdomain.com:3000` (`https://` enables TLS; `:3000` tells Coolify which container port receives proxy traffic).
+
+7. Click **Deploy** and open `https://kova.yourdomain.com`.
+
+</Steps>
+
+## Trusted proxy
+
+To resolve real visitor IPs through `coolify-proxy`, find the IP of `coolify-proxy` on the Docker network it shares with Kova:
+
+```bash
+docker inspect coolify-proxy \
+  --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}}{{println}}{{end}}'
+docker inspect <kova-container> \
+  --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}}{{println}}{{end}}'
+```
+
+Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**.
+
+<Aside type="caution" title="Pin version tags in production">
+  Coolify pulls the configured image reference on **Restart** / **Redeploy**. Using a pinned tag
+  like `:0.1.0` instead of `:latest` ensures an ordinary restart never upgrades versions
+  unexpectedly before you back up `/data/kova.db`.
+</Aside>
+
+## Docker Compose instead
+
+You can also deploy Kova in Coolify as a **Docker Compose** resource using the Traefik-friendly Compose snippet from [Dokploy](/docs/deploy/dokploy/#2-paste-the-compose-file).

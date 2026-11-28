@@ -1,0 +1,77 @@
+---
+title: Dokploy
+description: Deploy Kova on Dokploy using Docker Compose behind Traefik with automatic HTTPS.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Dokploy manages Traefik TLS and container routing automatically, so Kova's Compose service should **not** expose a host `ports:` mapping.
+
+## 1. Create the service
+
+In your Dokploy project, click **Create Service → Compose** (`Raw` / editor mode).
+
+## 2. Paste the compose file
+
+```yaml title="docker-compose.yml"
+services:
+  kova:
+    image: ghcr.io/rushlightlab/kova:0.1.0
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    environment:
+      KOVA_BASE_URL: ${KOVA_BASE_URL}
+      KOVA_ENCRYPTION_KEY: ${KOVA_ENCRYPTION_KEY}
+      KOVA_ADMIN_EMAIL: ${KOVA_ADMIN_EMAIL}
+      KOVA_ADMIN_PASSWORD: ${KOVA_ADMIN_PASSWORD}
+      KOVA_TRUSTED_PROXIES: ${KOVA_TRUSTED_PROXIES:-}
+      KOVA_ALLOW_PRIVATE_ENDPOINTS: ${KOVA_ALLOW_PRIVATE_ENDPOINTS:-false}
+    volumes:
+      - kova_data:/data
+
+volumes:
+  kova_data:
+```
+
+<Aside type="note" title="No host ports needed">
+  Dokploy attaches your container to `dokploy-network` and Traefik routes directly to container port
+  `3000`.
+</Aside>
+
+## 3. Configure Environment & Domains
+
+<Steps>
+
+1. In **Environment**, add:
+   - `KOVA_ENCRYPTION_KEY` — 64 hex chars (`openssl rand -hex 32`). Keep a backup copy outside Dokploy.
+   - `KOVA_BASE_URL=https://kova.yourdomain.com`
+   - `KOVA_ADMIN_EMAIL=you@yourdomain.com`
+   - `KOVA_ADMIN_PASSWORD` — strong 12+ char password (mixed case, number, symbol).
+
+2. In **Domains**, click **Add Domain**, select the `kova` service, set **Container Port** to `3000`, enable **HTTPS**, and pick **Let's Encrypt**.
+
+3. Click **Deploy** and open `https://kova.yourdomain.com`.
+
+</Steps>
+
+## Trusted proxy
+
+To ensure Activity Logs and auth rate limiters record real client IPs instead of Traefik's container IP, inspect Traefik's IP on `dokploy-network` and set `KOVA_TRUSTED_PROXIES` to `<traefik-ip>/32`:
+
+```bash
+docker inspect dokploy-traefik \
+  --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}}{{println}}{{end}}'
+```
+
+Look for the `dokploy-network` line, set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment**, and redeploy. If Kova sits behind Cloudflare CDN/Tunnel in front of Dokploy, also see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
+
+## Upgrade
+
+Change `ghcr.io/rushlightlab/kova:0.1.0` to the new release tag in the Compose editor, back up `/data/kova.db`, and click **Deploy**.
