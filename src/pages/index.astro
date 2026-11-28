@@ -14,6 +14,16 @@ import "@fontsource/dm-mono/latin-ext-400.css";
 import "@fontsource/dm-mono/latin-500.css";
 import "@fontsource/dm-mono/latin-ext-500.css";
 import "../styles/landing.css";
+import HeroShowcase from "../components/landing/HeroShowcase.astro";
+import { CHANGELOG_PATH, GITHUB_URL, KOVA_IMAGE, KOVA_VERSION } from "../consts";
+
+const title = "Kova — Your buckets. One clean view.";
+
+const description =
+  "A fast, lightweight, self-hosted S3 & R2 object storage browser in one container. Open source (MIT), zero telemetry.";
+
+const canonical = new URL("/", Astro.site).href;
+const ogImage = new URL("/og/kova.png", Astro.site).href;
 
 const providers = [
   "AWS S3",
@@ -27,7 +37,82 @@ const providers = [
   "Hetzner",
 ];
 
-const ogImage = new URL("/og/kova.png", Astro.site).href;
+const comparison = [
+  {
+    label: "Many providers in one place",
+    cloud: "One provider",
+    desktop: "Yes",
+    kova: "Yes, 10 presets + any S3 endpoint",
+  },
+  {
+    label: "Find files in nested folders",
+    cloud: "Prefix only",
+    desktop: "Varies",
+    kova: "Name search, opt-in per bucket",
+  },
+  {
+    label: "Per-folder access for teammates",
+    cloud: "IAM policies",
+    desktop: "Everyone shares your keys",
+    kova: "Viewer / Editor / Manager per folder",
+  },
+  {
+    label: "Share links",
+    cloud: "Presigned URLs",
+    desktop: "Presigned URLs",
+    kova: "Passcode, expiry & download limits",
+  },
+  {
+    label: "Audit log",
+    cloud: "Separate service",
+    desktop: "No",
+    kova: "Built in, with export & webhook",
+  },
+  {
+    label: "Preview files",
+    cloud: "A few types",
+    desktop: "Varies",
+    kova: "100+ formats in the browser",
+  },
+  {
+    label: "Where it runs",
+    cloud: "Provider's website",
+    desktop: "Installed on each computer",
+    kova: "One container you host",
+  },
+];
+
+const faqs = [
+  {
+    q: "Does Kova copy my files?",
+    a: "No. Files go straight between your browser and your bucket with short-lived signed links. Kova only stores its own settings, the connection keys (encrypted), and, if you turn search on, an index of file names.",
+  },
+  {
+    q: "What happens if I lose KOVA_ENCRYPTION_KEY?",
+    a: "Saved connections have to be entered again, because their keys can't be decrypted. Your files are unaffected. That's why the deploy steps save the key to an env file you keep.",
+  },
+  {
+    q: "My bucket doesn't allow CORS. Can I still use it?",
+    a: "Yes. Turn on “Transfer files through Kova” for that connection and files stream through your server instead, or use the CORS checker to see and apply the rule the bucket needs.",
+  },
+  {
+    q: "Does it work with MinIO on my LAN?",
+    a: "Yes. Set KOVA_ALLOW_PRIVATE_ENDPOINTS=true so Kova may connect to private addresses, and use path-style URLs.",
+  },
+  {
+    q: "Is there telemetry?",
+    a: "None. Kova doesn't phone home or load third-party scripts. It only talks to the storage, sign-in provider, and webhook you configure.",
+  },
+];
+
+const navLinks = [
+  { href: "#moments", label: "What it does" },
+  { href: "#providers", label: "Providers" },
+  { href: "#deploy", label: "Deploy" },
+  { href: "#faq", label: "FAQ" },
+  { href: "/docs/getting-started/quickstart/", label: "Docs" },
+  { href: CHANGELOG_PATH, label: "Changelog" },
+];
 ---
 
 <!doctype html>
@@ -35,32 +120,24 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kova — Your buckets. One clean view.</title>
-    <meta
-      name="description"
-      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
-    />
-    <link rel="canonical" href="https://kova.rushlightlab.com/" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kova" />
-    <meta property="og:url" content="https://kova.rushlightlab.com/" />
-    <meta property="og:title" content="Kova — Your buckets. One clean view." />
-    <meta
-      property="og:description"
-      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
-    />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Kova: your buckets, one clean view." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:title" content="Kova — Your buckets. One clean view." />
-    <meta
-      name="twitter:description"
-      content="A fast, lightweight, self-hosted S3 & R2 object storage client in one container. Open-source MIT, zero telemetry."
-    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
       (function () {
         var pref = "";
@@ -71,39 +148,45 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
 
         var dark =
           pref === "dark" ||
-          (!pref && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          ((!pref || pref === "auto") && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+
+        .copy-btn {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
-    <!-- Sticky Architectural Header -->
-    <header class="site-header">
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header class="site-header" id="top">
       <div class="wrap header-inner">
-        <a href="#top" class="kova-brand">
+        <a href="/" class="kova-brand" aria-label="Kova home">
           <svg viewBox="0 0 64 64" class="kova-mark" fill="currentColor" aria-hidden="true">
-            <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
-            <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
-            <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
-            <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45" />
+            <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"></path>
+            <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"></path>
+            <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"></path>
+            <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"></path>
           </svg>
           <span>kova</span>
         </a>
 
         <nav class="site-nav" aria-label="Primary">
-          <a href="#moments" class="nav-hide-xs">what it does</a>
-          <a href="#providers" class="nav-hide-xs">providers</a>
+          <a href="#moments">what it does</a>
+          <a href="#providers">providers</a>
           <a href="#deploy">deploy</a>
           <a href="/docs/getting-started/quickstart/">docs</a>
-          <a
-            href="https://github.com/rushlightlab/kova"
-            target="_blank"
-            rel="noreferrer"
-            class="nav-hide-md"
-          >
-            github ↗
-          </a>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">github ↗</a>
         </nav>
 
         <div class="header-actions">
@@ -124,7 +207,7 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M16.5 11.8A6.5 6.5 0 0 1 8.2 3.5a6.5 6.5 0 1 0 8.3 8.3Z" />
+              <path d="M16.5 11.8A6.5 6.5 0 0 1 8.2 3.5a6.5 6.5 0 1 0 8.3 8.3Z"></path>
             </svg>
             <svg
               viewBox="0 0 20 20"
@@ -135,176 +218,64 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
               stroke-linecap="round"
               aria-hidden="true"
             >
-              <circle cx="10" cy="10" r="3.5" />
+              <circle cx="10" cy="10" r="3.5"></circle>
               <path
                 d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"
-              />
+              ></path>
             </svg>
           </button>
           <a href="/docs/getting-started/quickstart/" class="btn-signal-sm">Get started</a>
+
+          <!-- Mobile menu: <details> keeps it usable without JavaScript -->
+          <details class="mobile-menu" id="mobile-menu">
+            <summary class="menu-btn" aria-label="Menu">
+              <svg
+                viewBox="0 0 20 20"
+                class="menu-icon menu-icon-open"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 6h13M3.5 10h13M3.5 14h13"></path>
+              </svg>
+              <svg
+                viewBox="0 0 20 20"
+                class="menu-icon menu-icon-close"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l10 10M15 5L5 15"></path>
+              </svg>
+            </summary>
+            <nav class="mobile-menu-panel" aria-label="Mobile">
+              {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="/docs/getting-started/quickstart/" class="btn-signal-lg mobile-menu-cta">
+                Get started
+              </a>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
 
-    <main id="top">
-      <!-- Flipped Showroom Hero matching current KovaShell + Inset Browser Sheet -->
+    <main id="main" tabindex="-1">
+      <!-- Hero: visual on the left (desktop), copy first on mobile -->
       <section class="hero-section">
         <div class="wrap hero-grid">
-          <!-- Interactive Showroom Column -->
-          <div class="hero-showroom">
-            <div class="rise rise-1 app-window">
-              <div class="app-chrome">
-                <div class="chrome-dots">
-                  <span class="chrome-dot"></span>
-                  <span class="chrome-dot"></span>
-                  <span class="chrome-dot"></span>
-                  <span class="chrome-url" id="window-url">kova.host / prod-r2</span>
-                </div>
-                <span class="chrome-version">v0.1.0</span>
-              </div>
+          <HeroShowcase />
 
-              <div class="app-shell">
-                <!-- Left Rail: KovaShell + BrowserSidebar -->
-                <aside class="app-sidebar">
-                  <div>
-                    <div class="shell-brand-row">
-                      <span class="shell-brand">
-                        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-                          <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
-                          <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
-                          <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
-                          <path
-                            d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z"
-                            fill-opacity="0.45"
-                          />
-                        </svg>
-                        <span>kova</span>
-                      </span>
-                    </div>
-
-                    <p class="side-label">Connections</p>
-                    <div class="conn-list" id="conn-list">
-                      <button type="button" data-conn="r2" class="conn-btn is-active">
-                        <span>prod-r2</span><span class="conn-tag">R2</span>
-                      </button>
-                      <button type="button" data-conn="s3" class="conn-btn">
-                        <span>backups-aws</span><span class="conn-tag">S3</span>
-                      </button>
-                      <button type="button" data-conn="minio" class="conn-btn">
-                        <span>homelab</span><span class="conn-tag">MI</span>
-                      </button>
-                    </div>
-
-                    <p class="side-label">Pinned</p>
-                    <div class="pinned-row" id="pinned-row">
-                      <span class="pinned-star">★</span><span>assets / releases</span>
-                    </div>
-
-                    <p class="side-label">Buckets (3)</p>
-                    <div class="bucket-list" id="bucket-list">
-                      <div class="bucket-item is-active">assets</div>
-                      <div class="bucket-item">media-public</div>
-                      <div class="bucket-item">archives</div>
-                    </div>
-                  </div>
-
-                  <div class="sidebar-foot">
-                    <span>Settings</span>
-                    <span>Ab</span>
-                  </div>
-                </aside>
-
-                <!-- Right Inset Browser Sheet matching current BrowserPage -->
-                <div class="app-inset-sheet">
-                  <div class="sheet-toolbar">
-                    <div class="sheet-crumb">
-                      <span id="crumb">assets › releases</span>
-                      <span class="pinned-star">★</span>
-                    </div>
-                    <div class="sheet-actions">
-                      <span class="tool-kbd kbd-combo" aria-label="Command + K"><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span>
-                      <div class="tool-toggle" aria-hidden="true">
-                        <span class="tool-toggle-item is-on">List</span>
-                        <span class="tool-toggle-item">Grid</span>
-                      </div>
-                      <span class="tool-upload">+ Upload ▾</span>
-                    </div>
-                  </div>
-
-                  <div class="filter-bar">
-                    <div class="filter-pills" aria-hidden="true">
-                      <span class="filter-pill is-active">All</span>
-                      <span class="filter-pill">Images</span>
-                      <span class="filter-pill">Video</span>
-                      <span class="filter-pill">Docs</span>
-                    </div>
-                    <span class="filter-count" id="object-count">4 items · 142.1 MB</span>
-                  </div>
-
-                  <div class="object-head">
-                    <span>Name</span>
-                    <span>Size</span>
-                  </div>
-
-                  <div id="file-rows" class="file-rows">
-                    <div class="file-row">
-                      <span>thumbnails/</span><span class="file-size">—</span>
-                    </div>
-                    <div class="file-row is-selected">
-                      <span class="file-name">
-                        <span class="file-dot"></span>manifest.json
-                      </span>
-                      <span class="file-size">4.2 KB</span>
-                    </div>
-                    <div class="file-row">
-                      <span>launch-demo.mp4</span><span class="file-size">142 MB</span>
-                    </div>
-                    <div class="file-row">
-                      <span>og-cover.webp</span><span class="file-size">96 KB</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Overlapping Signal Card & Transfer Strip -->
-            <div class="showroom-overlap">
-              <div class="rise rise-3 transfer-card">
-                <div class="transfer-top">
-                  <span class="transfer-name">dataset-v4.parquet</span>
-                  <span class="transfer-pct">68%</span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill"></div>
-                </div>
-                <p class="transfer-sub">direct to bucket · resumable</p>
-              </div>
-
-              <a
-                href="/docs/guides/scoped-shares/"
-                title="Read Scoped Share Links guide"
-                class="rise rise-2 share-card"
-              >
-                <div class="share-top">
-                  <span>share a folder</span>
-                  <span class="share-badge">passcode · 24h</span>
-                </div>
-                <p class="share-url">
-                  <span>kova.host/s/9x4k2</span>
-                  <span class="share-arrow">↗</span>
-                </p>
-                <p class="share-foot">read-only · tracked · zero keys</p>
-              </a>
-            </div>
-          </div>
-
-          <!-- Hero Copy Column -->
           <div class="hero-copy">
             <h1 class="hero-title">Your buckets.<br />One clean view.</h1>
             <p class="hero-lead">
               A self-hosted browser for AWS S3, Cloudflare R2, Backblaze B2, MinIO, Garage, and
-              RustFS that stays out of your way. Drop in a folder, jump to any file in milliseconds,
-              preview in place, and share a scoped link.
+              RustFS that stays out of your way. Drop in a folder, preview files in place, find them
+              across nested folders, and share a scoped link.
             </p>
             <div class="hero-actions">
               <a href="#deploy" class="btn-signal-lg">Deploy with Docker</a>
@@ -314,16 +285,16 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
             </div>
             <div class="hero-meta">
               <span>Free &amp; open source</span>
-              <span class="meta-sep">·</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
               <span>Single container</span>
-              <span class="meta-sep">·</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
               <span>Zero telemetry</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Four Moments (Sharp 2x2 Architectural Grid) -->
+      <!-- Four moments -->
       <section id="moments" class="moments-section">
         <div class="wrap">
           <div class="moments-header">
@@ -342,19 +313,23 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
               <p class="kicker">01 / transfers</p>
               <h3>Drop it in and walk away.</h3>
               <p class="moment-body">
-                Drag files or whole folders straight into the window. Large uploads stream directly
-                to your bucket with real progress, pause and resume, and automatic Proxy Fallback
-                when a bucket cannot serve browser CORS.
+                Drag files or whole folders into the window. Large uploads go straight to your
+                bucket in parts, with real progress, pause and resume. Bucket has no CORS rule? The
+                CORS checker shows what&apos;s missing, or switch on &ldquo;Transfer files through
+                Kova&rdquo; for that connection.
               </p>
             </div>
 
             <div class="reveal moment-cell moment-right">
               <p class="kicker">02 / search &amp; shortcuts</p>
-              <h3>Find any file in milliseconds.</h3>
+              <h3>Find a file, not just a prefix.</h3>
               <p class="moment-body">
-                Cloud consoles only filter by prefix. Hit <span class="inline-key kbd-combo" aria-label="Command + K"><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span> for
-                built-in SQLite trigram search across nested folders, jump to pinned folders, or
-                switch connections—without running an external search server.
+                Cloud consoles only filter by prefix. Turn on search for a bucket and <span
+                  class="inline-key kbd-combo"
+                  aria-label="Command + K"
+                  ><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span
+                > finds files by any part of their name across nested folders, jumps to pinned folders,
+                or switches connections—no external search server.
               </p>
             </div>
 
@@ -381,26 +356,30 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
         </div>
       </section>
 
-      <!-- Deploy Section with Interactive Platform Tabs & Copy -->
+      <!-- Deploy: two steps that keep the encryption key -->
       <section id="deploy" class="deploy-section">
         <div class="wrap deploy-grid">
           <div class="deploy-copy">
             <p class="kicker">deploy</p>
-            <h2 class="section-heading">One image.<br />Fifteen seconds.</h2>
+            <h2 class="section-heading">One image.<br />Two steps.</h2>
             <p class="deploy-desc">
-              Everything ships in one lightweight distroless container—embedded SQLite with WAL
-              mode, zero external database, and multi-arch builds. Mount{" "}
-              <span class="font-mono">/data</span>, set your encryption key, and bind port{" "}
-              <span class="font-mono">3000</span>.
+              Everything ships in one lightweight distroless container with embedded SQLite—no
+              external database. Create your env file once, mount <span class="font-mono"
+                >/data</span
+              >, and bind port <span class="font-mono">3000</span>.
             </p>
             <ul class="deploy-checks">
               <li>
-                <span class="check-mark">✓</span>
+                <span class="check-mark" aria-hidden="true">✓</span>
                 <span>Multi-arch image (amd64 &amp; arm64)</span>
               </li>
               <li>
-                <span class="check-mark">✓</span>
+                <span class="check-mark" aria-hidden="true">✓</span>
                 <span>Works with Caddy, Nginx, Traefik, Dokploy &amp; Coolify</span>
+              </li>
+              <li>
+                <span class="check-mark" aria-hidden="true">✓</span>
+                <span>Built-in health check, backups &amp; upgrades by tag</span>
               </li>
             </ul>
             <div class="deploy-links">
@@ -420,33 +399,75 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
           <div class="deploy-terminal-col">
             <div class="terminal-card">
               <div class="terminal-bar">
-                <div class="terminal-tabs">
-                  <button type="button" id="tab-docker" class="term-tab is-active">
-                    docker run
-                  </button>
-                  <button type="button" id="tab-compose" class="term-tab">compose.yml</button>
-                  <button type="button" id="tab-dokploy" class="term-tab">dokploy</button>
-                  <button type="button" id="tab-env" class="term-tab">.env</button>
+                <div class="terminal-tabs" role="tablist" aria-label="Deployment method">
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-docker"
+                    class="term-tab is-active"
+                    aria-selected="true"
+                    aria-controls="panel-docker"
+                    data-deploy-tab>docker run</button
+                  >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-compose"
+                    class="term-tab"
+                    aria-selected="false"
+                    aria-controls="panel-compose"
+                    tabindex="-1"
+                    data-deploy-tab>compose.yml</button
+                  >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-dokploy"
+                    class="term-tab"
+                    aria-selected="false"
+                    aria-controls="panel-dokploy"
+                    tabindex="-1"
+                    data-deploy-tab>dokploy</button
+                  >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-env"
+                    class="term-tab"
+                    aria-selected="false"
+                    aria-controls="panel-env"
+                    tabindex="-1"
+                    data-deploy-tab>.env</button
+                  >
                 </div>
                 <button type="button" id="copy-btn" class="copy-btn">Copy</button>
               </div>
               <pre
-                id="code-docker"
-                class="terminal-pre"
-              ><span class="tok-sig">docker</span> run -d --name kova \
+                id="panel-docker"
+                role="tabpanel"
+                aria-labelledby="tab-docker"
+                tabindex="0"
+                class="terminal-pre"><span class="tok-com"># 1. Create kova.env once. It holds your encryption key.</span>
+<span class="tok-sig">test</span> -e kova.env || <span class="tok-sig">printf</span> <span class="tok-str">'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n'</span> \
+  <span class="tok-str">"$(openssl rand -hex 32)"</span> &gt; kova.env
+
+<span class="tok-com"># 2. Run Kova with it.</span>
+<span class="tok-sig">docker</span> run -d --name kova --restart unless-stopped \
+  --env-file kova.env \
   --read-only --tmpfs /tmp \
   --cap-drop ALL --security-opt no-new-privileges:true \
-  -p 127.0.0.1:3000:3000 \
-  -v kova_data:/data \
-  -e KOVA_BASE_URL=<span class="tok-str">http://localhost:3000</span> \
-  -e KOVA_ENCRYPTION_KEY=<span class="tok-str">"$(openssl rand -hex 32)"</span> \
-  ghcr.io/rushlightlab/kova:0.1.0</pre>
+  -p 127.0.0.1:3000:3000 -v kova_data:/data \
+  {KOVA_IMAGE}</pre>
               <pre
-                id="code-compose"
-                class="terminal-pre is-hidden"
-              ><span class="tok-sig">services:</span>
+                id="panel-compose"
+                role="tabpanel"
+                aria-labelledby="tab-compose"
+                tabindex="0"
+                class="terminal-pre"
+                hidden><span class="tok-com"># Create .env once (see the .env tab), then: docker compose up -d</span>
+<span class="tok-sig">services:</span>
   kova:
-    image: <span class="tok-str">ghcr.io/rushlightlab/kova:0.1.0</span>
+    image: <span class="tok-str">{KOVA_IMAGE}</span>
     restart: unless-stopped
     read_only: true
     tmpfs: [<span class="tok-str">/tmp</span>]
@@ -459,19 +480,15 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
 <span class="tok-sig">volumes:</span>
   kova_data:</pre>
               <pre
-                id="code-env"
-                class="terminal-pre is-hidden"
-              ><span class="tok-com"># Generate key: openssl rand -hex 32</span>
-<span class="tok-sig">KOVA_BASE_URL</span>=<span class="tok-str">https://kova.example.com</span>
-<span class="tok-sig">KOVA_ENCRYPTION_KEY</span>=<span class="tok-str">&lt;generated-64-hex-key&gt;</span>
-<span class="tok-sig">KOVA_ADMIN_EMAIL</span>=<span class="tok-str">you@example.com</span>
-<span class="tok-sig">KOVA_ADMIN_PASSWORD</span>=<span class="tok-str">&lt;strong-12+-char-password&gt;</span></pre>
-              <pre
-                id="code-dokploy"
-                class="terminal-pre is-hidden"
-              ><span class="tok-sig">services:</span>
+                id="panel-dokploy"
+                role="tabpanel"
+                aria-labelledby="tab-dokploy"
+                tabindex="0"
+                class="terminal-pre"
+                hidden><span class="tok-com"># Paste the .env tab into Dokploy's Environment tab</span>
+<span class="tok-sig">services:</span>
   kova:
-    image: <span class="tok-str">ghcr.io/rushlightlab/kova:0.1.0</span>
+    image: <span class="tok-str">{KOVA_IMAGE}</span>
     restart: unless-stopped
     read_only: true
     tmpfs: [<span class="tok-str">/tmp</span>]
@@ -483,13 +500,35 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
 
 <span class="tok-sig">volumes:</span>
   kova_data:</pre>
+              <pre
+                id="panel-env"
+                role="tabpanel"
+                aria-labelledby="tab-env"
+                tabindex="0"
+                class="terminal-pre"
+                hidden><span class="tok-com"># Generate the key once with: openssl rand -hex 32</span>
+<span class="tok-com"># and keep this file in your password manager.</span>
+<span class="tok-sig">KOVA_BASE_URL</span>=<span class="tok-str">https://kova.example.com</span>
+<span class="tok-sig">KOVA_ENCRYPTION_KEY</span>=<span class="tok-str">&lt;generated-64-hex-key&gt;</span>
+<span class="tok-sig">KOVA_ADMIN_EMAIL</span>=<span class="tok-str">you@example.com</span>
+<span class="tok-sig">KOVA_ADMIN_PASSWORD</span>=<span class="tok-str">&lt;strong-12+-char-password&gt;</span></pre>
+              <p class="terminal-note">
+                <span class="terminal-note-pin" aria-hidden="true">!</span>
+                <span
+                  >Save your env file in a password manager. Without <span class="font-mono"
+                    >KOVA_ENCRYPTION_KEY</span
+                  >, saved storage credentials can&apos;t be decrypted. Upgrade by pulling a new tag
+                  with the same env file and volume.</span
+                >
+              </p>
+              <span id="copy-status" class="sr-only" aria-live="polite"></span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Provider Compatibility Bar -->
-      <section id="providers" class="providers-section">
+      <!-- Provider compatibility strip -->
+      <section id="providers" class="providers-section" aria-label="Supported providers">
         <div class="wrap providers-list">
           {
             providers.map((provider) => (
@@ -504,6 +543,75 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
           <span class="prov-chip prov-strong">any S3 endpoint</span>
         </div>
       </section>
+
+      <!-- Why Kova: categories only -->
+      <section id="why" class="compare-section" aria-labelledby="why-heading">
+        <div class="wrap">
+          <div class="moments-header">
+            <div>
+              <p class="kicker">why kova</p>
+              <h2 class="section-heading" id="why-heading">Between a console and a desktop app.</h2>
+            </div>
+            <p class="moments-sub">
+              Cloud consoles see one provider at a time. Desktop apps put your keys on every
+              laptop. Kova runs once, on your server, for your whole team.
+            </p>
+          </div>
+
+          <div class="compare-wrap reveal">
+            <table class="compare-table">
+              <caption class="sr-only">
+                How Kova compares with a cloud console and a desktop S3 app
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Feature</span></th>
+                  <th scope="col">Cloud console</th>
+                  <th scope="col">Desktop S3 app</th>
+                  <th scope="col" class="compare-kova">Kova</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  comparison.map((row) => (
+                    <tr>
+                      <th scope="row">{row.label}</th>
+                      <td data-label="Cloud console">{row.cloud}</td>
+                      <td data-label="Desktop S3 app">{row.desktop}</td>
+                      <td data-label="Kova" class="compare-kova">
+                        {row.kova}
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="faq-section" aria-labelledby="faq-heading">
+        <div class="wrap faq-grid">
+          <div>
+            <p class="kicker">faq</p>
+            <h2 class="section-heading" id="faq-heading">Questions, answered.</h2>
+            <p class="faq-more">
+              <a href="/docs/reference/faq/" class="link-underline">Read the full FAQ →</a>
+            </p>
+          </div>
+          <div class="faq-list">
+            {
+              faqs.map((item, i) => (
+                <details class="faq-item" open={i === 0}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -512,17 +620,19 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
           <div class="footer-brand">
             <a href="#top" class="kova-brand">
               <svg viewBox="0 0 64 64" class="kova-mark" fill="currentColor" aria-hidden="true">
-                <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z" />
-                <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z" />
-                <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z" />
-                <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45" />
+                <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"></path>
+                <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"></path>
+                <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"></path>
+                <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"></path>
               </svg>
               <span>kova</span>
             </a>
             <p class="footer-tagline">
               Your buckets. One clean view. Self-hosted S3 &amp; R2 browser in one container.
             </p>
-            <p class="footer-meta">v0.1.0 · MIT · Zero telemetry</p>
+            <p class="footer-meta">
+              <a href={CHANGELOG_PATH}>v{KOVA_VERSION}</a> · MIT · Zero telemetry
+            </p>
           </div>
 
           <div class="footer-col">
@@ -532,7 +642,7 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
               <a href="/docs/getting-started/environment-variables/">Environment Variables</a>
               <a href="/docs/providers/overview/">Storage Providers</a>
               <a href="/docs/guides/supported-formats/">File Previews</a>
-              <a href="/docs/guides/scoped-shares/">Scoped Shares</a>
+              <a href="/docs/reference/troubleshooting/">Troubleshooting</a>
             </div>
           </div>
 
@@ -540,12 +650,10 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
             <div class="footer-head">Project</div>
             <div class="footer-col-links">
               <a href="/docs/deploy/">Deploy Kova</a>
-              <a href="/docs/deploy/docker-compose/">Compose + Caddy</a>
-              <a href="/docs/deploy/dokploy/">Dokploy &amp; Coolify</a>
+              <a href="/docs/self-hosting/backups-restore/">Backups &amp; Restore</a>
               <a href="/docs/security/rbac-scopes/">RBAC &amp; Security</a>
-              <a href="https://github.com/rushlightlab/kova" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
+              <a href={CHANGELOG_PATH}>Changelog</a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
             </div>
           </div>
         </div>
@@ -562,118 +670,7 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
     </footer>
 
     <script is:inline>
-      var datasets = {
-        r2: {
-          winUrl: "kova.host / prod-r2",
-          crumb: "assets › releases",
-          pinned: "assets / releases",
-          buckets: ["assets", "media-public", "archives"],
-          count: "4 items · 142.1 MB",
-          rows: [
-            ["thumbnails/", "—", false],
-            ["manifest.json", "4.2 KB", true],
-            ["launch-demo.mp4", "142 MB", false],
-            ["og-cover.webp", "96 KB", false],
-          ],
-        },
-        s3: {
-          winUrl: "kova.host / backups-aws",
-          crumb: "db-snapshots › 2026",
-          pinned: "db-snapshots / 2026",
-          buckets: ["db-snapshots", "audit-cold", "terraform-state"],
-          count: "4 items · 3.65 GB",
-          rows: [
-            ["daily/", "—", false],
-            ["prod-2026-11-24.sql.zst", "1.84 GB", true],
-            ["prod-2026-11-23.sql.zst", "1.81 GB", false],
-            ["checksums.sha256", "1.4 KB", false],
-          ],
-        },
-        minio: {
-          winUrl: "kova.host / homelab",
-          crumb: "media › raw",
-          pinned: "media / raw",
-          buckets: ["media", "docker-backups", "scratch"],
-          count: "4 items · 636.6 MB",
-          rows: [
-            ["studio-captures/", "—", false],
-            ["kova-walkthrough.mov", "612 MB", true],
-            ["brand-kit.zip", "24.6 MB", false],
-            ["README.md", "2.9 KB", false],
-          ],
-        },
-      };
-
-      document.querySelectorAll(".conn-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var key = btn.dataset.conn;
-          var data = datasets[key];
-
-          if (!data) return;
-
-          var winUrlEl = document.getElementById("window-url");
-          var crumbEl = document.getElementById("crumb");
-          var pinnedEl = document.getElementById("pinned-row");
-          var bucketListEl = document.getElementById("bucket-list");
-          var countEl = document.getElementById("object-count");
-          var rowsEl = document.getElementById("file-rows");
-
-          if (winUrlEl) winUrlEl.textContent = data.winUrl;
-
-          if (crumbEl) crumbEl.textContent = data.crumb;
-
-          if (pinnedEl) {
-            pinnedEl.innerHTML =
-              '<span class="pinned-star">★</span><span>' + data.pinned + "</span>";
-          }
-
-          if (countEl) countEl.textContent = data.count;
-
-          if (bucketListEl) {
-            bucketListEl.innerHTML = data.buckets
-              .map(function (b, idx) {
-                return (
-                  '<div class="bucket-item' +
-                  (idx === 0 ? " is-active" : "") +
-                  '">' +
-                  b +
-                  "</div>"
-                );
-              })
-              .join("");
-          }
-
-          document.querySelectorAll(".conn-btn").forEach(function (b) {
-            b.classList.toggle("is-active", b.dataset.conn === key);
-          });
-
-          if (rowsEl) {
-            rowsEl.innerHTML = data.rows
-              .map(function (row) {
-                var name = row[0];
-                var size = row[1];
-                var active = row[2];
-
-                return active
-                  ? '<div class="file-row is-selected"><span class="file-name"><span class="file-dot"></span>' +
-                      name +
-                      '</span><span class="file-size">' +
-                      size +
-                      "</span></div>"
-                  : '<div class="file-row"><span>' +
-                      name +
-                      '</span><span class="file-size">' +
-                      size +
-                      "</span></div>";
-              })
-              .join("");
-            rowsEl.classList.remove("soft-fade");
-            void rowsEl.offsetWidth;
-            rowsEl.classList.add("soft-fade");
-          }
-        });
-      });
-
+      // Reveal-on-scroll for the feature grid (content is visible without JS via <noscript>)
       if (
         "IntersectionObserver" in window &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -700,50 +697,110 @@ const ogImage = new URL("/og/kova.png", Astro.site).href;
         });
       }
 
-      var activeTab = "docker";
+      // Deploy tabs (WAI-ARIA tabs pattern: arrows, Home, End)
+      var deployTabs = Array.prototype.slice.call(document.querySelectorAll("[data-deploy-tab]"));
 
-      function switchDeploy(tab) {
-        activeTab = tab;
-        ["docker", "compose", "dokploy", "env"].forEach(function (name) {
-          var codeEl = document.getElementById("code-" + name);
-          var tabEl = document.getElementById("tab-" + name);
+      function selectDeployTab(tab, moveFocus) {
+        deployTabs.forEach(function (other) {
+          var active = other === tab;
+          var panel = document.getElementById(other.getAttribute("aria-controls"));
 
-          if (codeEl) codeEl.classList.toggle("is-hidden", name !== tab);
+          other.setAttribute("aria-selected", active ? "true" : "false");
+          other.tabIndex = active ? 0 : -1;
+          other.classList.toggle("is-active", active);
 
-          if (tabEl) tabEl.classList.toggle("is-active", name === tab);
+          if (panel) panel.hidden = !active;
+        });
+
+        if (moveFocus) tab.focus();
+      }
+
+      deployTabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          selectDeployTab(tab, false);
+        });
+
+        tab.addEventListener("keydown", function (ev) {
+          var next = null;
+
+          if (ev.key === "ArrowRight") next = deployTabs[(index + 1) % deployTabs.length];
+          else if (ev.key === "ArrowLeft")
+            next = deployTabs[(index - 1 + deployTabs.length) % deployTabs.length];
+          else if (ev.key === "Home") next = deployTabs[0];
+          else if (ev.key === "End") next = deployTabs[deployTabs.length - 1];
+
+          if (next) {
+            ev.preventDefault();
+            selectDeployTab(next, true);
+          }
+        });
+      });
+
+      // Copy the visible panel and announce the result to screen readers
+      var copyBtn = document.getElementById("copy-btn");
+      var copyStatus = document.getElementById("copy-status");
+      var copyTimer = 0;
+
+      function announceCopy(label, message) {
+        copyBtn.textContent = label;
+        copyBtn.classList.add("is-copied");
+        copyStatus.textContent = message;
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("is-copied");
+          copyStatus.textContent = "";
+        }, 1800);
+      }
+
+      copyBtn?.addEventListener("click", function () {
+        var panel = document.querySelector('.terminal-pre[role="tabpanel"]:not([hidden])');
+
+        if (!panel) return;
+
+        var text = (panel.textContent || "").trim();
+
+        if (!navigator.clipboard) {
+          window.getSelection()?.selectAllChildren(panel);
+          announceCopy("Selected", "Text selected. Press Control or Command plus C to copy.");
+
+          return;
+        }
+
+        navigator.clipboard.writeText(text).then(
+          function () {
+            announceCopy("Copied ✓", "Copied to clipboard");
+          },
+          function () {
+            window.getSelection()?.selectAllChildren(panel);
+            announceCopy("Selected", "Text selected. Press Control or Command plus C to copy.");
+          },
+        );
+      });
+
+      // Mobile menu: close on link click, Escape, or a click outside
+      var mobileMenu = document.getElementById("mobile-menu");
+
+      if (mobileMenu) {
+        mobileMenu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileMenu.open = false;
+          });
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && mobileMenu.open) {
+            mobileMenu.open = false;
+            mobileMenu.querySelector("summary")?.focus();
+          }
+        });
+
+        document.addEventListener("click", function (ev) {
+          if (mobileMenu.open && !mobileMenu.contains(ev.target)) mobileMenu.open = false;
         });
       }
 
-      document.getElementById("tab-docker")?.addEventListener("click", function () {
-        switchDeploy("docker");
-      });
-
-      document.getElementById("tab-compose")?.addEventListener("click", function () {
-        switchDeploy("compose");
-      });
-
-      document.getElementById("tab-env")?.addEventListener("click", function () {
-        switchDeploy("env");
-      });
-
-      document.getElementById("tab-dokploy")?.addEventListener("click", function () {
-        switchDeploy("dokploy");
-      });
-
-      document.getElementById("copy-btn")?.addEventListener("click", function () {
-        var codeEl = document.getElementById("code-" + activeTab);
-        var btn = document.getElementById("copy-btn");
-
-        if (!codeEl || !btn) return;
-        navigator.clipboard?.writeText((codeEl.textContent || "").trim()).catch(function () {});
-        btn.textContent = "Copied ✓";
-        btn.classList.add("is-copied");
-        setTimeout(function () {
-          btn.textContent = "Copy";
-          btn.classList.remove("is-copied");
-        }, 1600);
-      });
-
+      // Theme toggle (shares the "starlight-theme" key with the docs)
       document.getElementById("theme-toggle-btn")?.addEventListener("click", function (ev) {
         var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
 

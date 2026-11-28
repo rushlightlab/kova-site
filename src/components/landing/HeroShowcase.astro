@@ -1,0 +1,260 @@
+---
+// Hero visual for the landing page: an interactive CSS mockup of the Kova browser.
+// To switch to real product screenshots, replace the markup and script in this file
+// with a <picture> (light/dark sources); index.astro and landing.css need no changes
+// beyond removing the now-unused .app-* styles.
+import { KOVA_VERSION } from "../../consts";
+---
+
+<div class="hero-showroom">
+  <div class="rise rise-1 app-window">
+    <div class="app-chrome">
+      <div class="chrome-dots">
+        <span class="chrome-dot"></span>
+        <span class="chrome-dot"></span>
+        <span class="chrome-dot"></span>
+        <span class="chrome-url" id="window-url">kova.host / prod-r2</span>
+      </div>
+      <span class="chrome-version">v{KOVA_VERSION}</span>
+    </div>
+
+    <div class="app-shell">
+      <!-- Left rail: shell + bucket sidebar -->
+      <aside class="app-sidebar" aria-label="Demo sidebar">
+        <div>
+          <div class="shell-brand-row">
+            <span class="shell-brand">
+              <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"></path>
+                <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"></path>
+                <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"></path>
+                <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"></path>
+              </svg>
+              <span>kova</span>
+            </span>
+          </div>
+
+          <p class="side-label" id="demo-conn-label">Connections</p>
+          <div class="conn-list" role="group" aria-labelledby="demo-conn-label">
+            <button type="button" data-conn="r2" class="conn-btn is-active" aria-pressed="true">
+              <span>prod-r2</span><span class="conn-tag">R2</span>
+            </button>
+            <button type="button" data-conn="s3" class="conn-btn" aria-pressed="false">
+              <span>backups-aws</span><span class="conn-tag">S3</span>
+            </button>
+            <button type="button" data-conn="minio" class="conn-btn" aria-pressed="false">
+              <span>homelab</span><span class="conn-tag">MI</span>
+            </button>
+          </div>
+
+          <p class="side-label">Pinned</p>
+          <div class="pinned-row" id="pinned-row">
+            <span class="pinned-star">★</span><span>assets / releases</span>
+          </div>
+
+          <p class="side-label">Buckets (3)</p>
+          <div class="bucket-list" id="bucket-list">
+            <div class="bucket-item is-active">assets</div>
+            <div class="bucket-item">media-public</div>
+            <div class="bucket-item">archives</div>
+          </div>
+        </div>
+
+        <div class="sidebar-foot">
+          <span>Settings</span>
+          <span>Ab</span>
+        </div>
+      </aside>
+
+      <!-- Inset browser sheet -->
+      <div class="app-inset-sheet">
+        <div class="sheet-toolbar">
+          <div class="sheet-crumb">
+            <span id="crumb">assets › releases</span>
+            <span class="pinned-star">★</span>
+          </div>
+          <div class="sheet-actions">
+            <span class="tool-kbd kbd-combo" aria-label="Command + K"
+              ><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span
+            >
+            <div class="tool-toggle" aria-hidden="true">
+              <span class="tool-toggle-item is-on">List</span>
+              <span class="tool-toggle-item">Grid</span>
+            </div>
+            <span class="tool-upload">+ Upload ▾</span>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" aria-hidden="true">
+            <span class="filter-pill is-active">All</span>
+            <span class="filter-pill">Images</span>
+            <span class="filter-pill">Video</span>
+            <span class="filter-pill">Docs</span>
+          </div>
+          <span class="filter-count" id="object-count">4 items · 142.1 MB</span>
+        </div>
+
+        <div class="object-head">
+          <span>Name</span>
+          <span>Size</span>
+        </div>
+
+        <div id="file-rows" class="file-rows">
+          <div class="file-row">
+            <span>thumbnails/</span><span class="file-size">—</span>
+          </div>
+          <div class="file-row is-selected">
+            <span class="file-name">
+              <span class="file-dot"></span>manifest.json
+            </span>
+            <span class="file-size">4.2 KB</span>
+          </div>
+          <div class="file-row">
+            <span>launch-demo.mp4</span><span class="file-size">142 MB</span>
+          </div>
+          <div class="file-row">
+            <span>og-cover.webp</span><span class="file-size">96 KB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transfer strip + share card -->
+  <div class="showroom-overlap">
+    <div class="rise rise-3 transfer-card">
+      <div class="transfer-top">
+        <span class="transfer-name">dataset-v4.parquet</span>
+        <span class="transfer-pct">68%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill"></div>
+      </div>
+      <p class="transfer-sub">direct to bucket · pause &amp; resume</p>
+    </div>
+
+    <a
+      href="/docs/guides/scoped-shares/"
+      title="Read the Scoped Share Links guide"
+      class="rise rise-2 share-card"
+    >
+      <div class="share-top">
+        <span>share a folder</span>
+        <span class="share-badge">passcode · 24h</span>
+      </div>
+      <p class="share-url">
+        <span>kova.host/s/9x4k2</span>
+        <span class="share-arrow" aria-hidden="true">↗</span>
+      </p>
+      <p class="share-foot">read-only · tracked · zero keys</p>
+    </a>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var datasets = {
+      r2: {
+        winUrl: "kova.host / prod-r2",
+        crumb: "assets › releases",
+        pinned: "assets / releases",
+        buckets: ["assets", "media-public", "archives"],
+        count: "4 items · 142.1 MB",
+        rows: [
+          ["thumbnails/", "—", false],
+          ["manifest.json", "4.2 KB", true],
+          ["launch-demo.mp4", "142 MB", false],
+          ["og-cover.webp", "96 KB", false],
+        ],
+      },
+      s3: {
+        winUrl: "kova.host / backups-aws",
+        crumb: "db-snapshots › 2026",
+        pinned: "db-snapshots / 2026",
+        buckets: ["db-snapshots", "audit-cold", "terraform-state"],
+        count: "4 items · 3.65 GB",
+        rows: [
+          ["daily/", "—", false],
+          ["prod-2026-11-24.sql.zst", "1.84 GB", true],
+          ["prod-2026-11-23.sql.zst", "1.81 GB", false],
+          ["checksums.sha256", "1.4 KB", false],
+        ],
+      },
+      minio: {
+        winUrl: "kova.host / homelab",
+        crumb: "media › raw",
+        pinned: "media / raw",
+        buckets: ["media", "docker-backups", "scratch"],
+        count: "4 items · 636.6 MB",
+        rows: [
+          ["studio-captures/", "—", false],
+          ["kova-walkthrough.mov", "612 MB", true],
+          ["brand-kit.zip", "24.6 MB", false],
+          ["README.md", "2.9 KB", false],
+        ],
+      },
+    };
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+
+      if (className) node.className = className;
+
+      if (text) node.textContent = text;
+
+      return node;
+    }
+
+    function renderRow(row) {
+      var item = el("div", row[2] ? "file-row is-selected" : "file-row");
+      var name = el("span", row[2] ? "file-name" : "");
+
+      if (row[2]) name.appendChild(el("span", "file-dot"));
+      name.appendChild(document.createTextNode(row[0]));
+      item.appendChild(name);
+      item.appendChild(el("span", "file-size", row[1]));
+
+      return item;
+    }
+
+    var buttons = document.querySelectorAll(".conn-btn");
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.dataset.conn;
+        var data = datasets[key];
+
+        if (!data) return;
+
+        document.getElementById("window-url").textContent = data.winUrl;
+        document.getElementById("crumb").textContent = data.crumb;
+        document.getElementById("object-count").textContent = data.count;
+
+        var pinned = document.getElementById("pinned-row");
+        pinned.replaceChildren(el("span", "pinned-star", "★"), el("span", "", data.pinned));
+
+        var buckets = document.getElementById("bucket-list");
+        buckets.replaceChildren.apply(
+          buckets,
+          data.buckets.map(function (name, idx) {
+            return el("div", idx === 0 ? "bucket-item is-active" : "bucket-item", name);
+          }),
+        );
+
+        buttons.forEach(function (other) {
+          var active = other.dataset.conn === key;
+
+          other.classList.toggle("is-active", active);
+          other.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        var rows = document.getElementById("file-rows");
+        rows.replaceChildren.apply(rows, data.rows.map(renderRow));
+        rows.classList.remove("soft-fade");
+        void rows.offsetWidth;
+        rows.classList.add("soft-fade");
+      });
+    });
+  })();
+</script>
