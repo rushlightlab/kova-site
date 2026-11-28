@@ -110,6 +110,10 @@ export default defineConfig({
           label: "Storage Providers",
           items: [
             { label: "Provider Overview & Presets", slug: "docs/providers/overview" },
+            { label: "Cloudflare R2", slug: "docs/providers/cloudflare-r2" },
+            { label: "AWS S3", slug: "docs/providers/aws-s3" },
+            { label: "Backblaze B2", slug: "docs/providers/backblaze-b2" },
+            { label: "MinIO, Garage & RustFS", slug: "docs/providers/minio-garage-rustfs" },
             { label: "CORS & Transfers Through Kova", slug: "docs/providers/cors-and-proxy" },
           ],
         },
