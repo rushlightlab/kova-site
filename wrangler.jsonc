@@ -1,0 +1,11 @@
+{
+  // Static-assets Worker config. Keeps `wrangler deploy` from running
+  // framework auto-configuration (unnecessary for a fully static Starlight site).
+  "name": "kova",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "previews": {},
+}
