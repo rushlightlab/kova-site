@@ -136,6 +136,8 @@ export default defineConfig({
               label: "Encryption Key Rotation",
               slug: "docs/security/encryption-key-rotation",
             },
+            { label: "Activity Log & Webhooks", slug: "docs/security/activity-log-webhooks" },
+            { label: "SSRF & Private Endpoints", slug: "docs/security/ssrf-private-endpoints" },
           ],
         },
         {
@@ -146,6 +148,8 @@ export default defineConfig({
               slug: "docs/self-hosting/reverse-proxy-trusted-ips",
             },
             { label: "Backups & Restore", slug: "docs/self-hosting/backups-restore" },
+            { label: "Upgrading & Health Checks", slug: "docs/self-hosting/upgrading" },
+            { label: "Turso / libSQL", slug: "docs/self-hosting/turso-libsql" },
           ],
         },
         {
