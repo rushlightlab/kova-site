@@ -525,17 +525,6 @@ section[id] {
   }
 }
 
-@keyframes softFade {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .rise {
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -544,137 +533,39 @@ section[id] {
   animation-delay: 0.05s;
 }
 
-.rise-2 {
-  animation-delay: 0.16s;
+/* Hero screenshots (HeroShowcase.astro) */
+.shot-frame {
+  min-width: 0;
 }
 
-.rise-3 {
-  animation-delay: 0.28s;
-}
-
-.soft-fade {
-  animation: softFade 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.app-window {
-  overflow: hidden;
-  border-radius: 0.75rem;
+.shot-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 0.5rem;
   border: 1px solid var(--k-border);
-  background: var(--k-rail);
-  box-shadow: var(--k-shadow-app);
+  background: var(--k-surface);
+  padding: 0.25rem;
 }
 
-.app-chrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 0.875rem;
-  border-bottom: 1px solid var(--k-border-soft);
-}
-
-.chrome-dots {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.chrome-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: var(--k-border);
-}
-
-.chrome-url {
-  margin-left: 0.5rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  color: var(--k-muted);
-}
-
-.chrome-version {
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  color: var(--k-muted);
-}
-
-.app-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 640px) {
-  .app-shell {
-    grid-template-columns: 11.25rem minmax(0, 1fr);
-  }
-}
-
-/* Shell Sidebar matching KovaShell + BrowserSidebar */
-.app-sidebar {
+.shot-tabs::-webkit-scrollbar {
   display: none;
-  padding: 0.75rem 0.625rem;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
 }
 
-@media (min-width: 640px) {
-  .app-sidebar {
-    display: flex;
-  }
-}
-
-.shell-brand-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 0.25rem 0.375rem;
-}
-
-.shell-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: "Syne", ui-sans-serif, sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--k-ink);
-}
-
-.shell-brand svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  color: var(--k-signal);
-}
-
-.side-label {
-  margin: 0.5rem 0 0.3rem;
-  padding: 0 0.375rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.5625rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--k-muted);
-}
-
-.conn-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.conn-btn {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
+.shot-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: 0.3rem;
   background: transparent;
-  padding: 0.32rem 0.45rem;
-  text-align: left;
+  padding: 0.35rem 0.75rem;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.65rem;
+  font-size: 0.71875rem;
   color: var(--k-muted);
   cursor: pointer;
   transition:
@@ -682,116 +573,48 @@ section[id] {
     color 140ms ease;
 }
 
-.conn-btn:hover {
-  background: var(--k-hover);
+.shot-tab:hover {
   color: var(--k-ink);
 }
 
-.conn-btn.is-active {
-  background: var(--k-signal-soft);
-  color: var(--k-signal);
-  font-weight: 500;
-}
-
-.conn-tag {
-  font-size: 0.5625rem;
-  opacity: 0.75;
-}
-
-.pinned-row {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.45rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  color: var(--k-muted);
-}
-
-.pinned-star {
-  color: var(--k-signal);
-}
-
-.bucket-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.bucket-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 0.35rem;
-  padding: 0.3rem 0.45rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.64rem;
-  color: var(--k-muted);
-}
-
-.bucket-item.is-active {
+.shot-tab.is-active {
   background: var(--k-ink);
   color: var(--k-on-ink);
-  font-weight: 500;
 }
 
-.sidebar-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--k-border-soft);
-  padding: 0.5rem 0.375rem 0;
+.shot-panel {
+  margin: 0;
+}
+
+.shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  border: 1px solid var(--k-border);
+  background: var(--k-rail);
+  box-shadow: var(--k-shadow-app);
+}
+
+.shot-caption {
+  margin: 0.75rem 0 0;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
+  line-height: 1.5;
   color: var(--k-muted);
 }
 
-/* Inset Rounded Sheet matching Kova's real browser main pane */
-.app-inset-sheet {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--k-surface);
-  border-top: 1px solid var(--k-border);
-}
+@media (max-width: 480px) {
+  .shot-tab {
+    padding: 0.35rem 0.6rem;
+  }
 
-@media (min-width: 640px) {
-  .app-inset-sheet {
-    border-left: 1px solid var(--k-border);
-    border-top-left-radius: 0.65rem;
+  .shot-img {
+    border-radius: 0.5rem;
   }
 }
 
-.sheet-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.55rem 0.875rem;
-  border-bottom: 1px solid var(--k-border);
-}
-
-.sheet-crumb {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.35rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.64rem;
-  color: var(--k-ink);
-}
-
-.sheet-actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-/* Shortcut keycaps: one <kbd> per key with a "+" between, matching the app's ShortcutKbd */
 .kbd-combo {
   display: inline-flex;
   align-items: center;
@@ -820,274 +643,6 @@ section[id] {
   color: var(--k-muted);
   font-size: 0.9em;
   line-height: 1;
-}
-
-.tool-kbd {
-  display: none;
-  font-size: 0.58rem;
-  color: var(--k-muted);
-}
-
-@media (min-width: 480px) {
-  .tool-kbd {
-    display: inline-flex;
-  }
-}
-
-.tool-toggle {
-  display: flex;
-  align-items: center;
-  border-radius: 0.3rem;
-  border: 1px solid var(--k-border);
-  padding: 0.1rem;
-  gap: 0.1rem;
-}
-
-.tool-toggle-item {
-  border-radius: 0.2rem;
-  padding: 0.1rem 0.32rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.56rem;
-  color: var(--k-muted);
-}
-
-.tool-toggle-item.is-on {
-  background: var(--k-ink);
-  color: var(--k-on-ink);
-}
-
-.tool-upload {
-  border-radius: 0.275rem;
-  background: var(--k-signal);
-  padding: 0.2rem 0.55rem;
-  font-family: "Syne", ui-sans-serif, sans-serif;
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.42rem 0.875rem;
-  border-bottom: 1px solid var(--k-border-soft);
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.58rem;
-}
-
-.filter-pills {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.filter-pill {
-  border-radius: 999px;
-  padding: 0.12rem 0.45rem;
-  color: var(--k-muted);
-  border: 1px solid transparent;
-}
-
-.filter-pill.is-active {
-  background: var(--k-rail);
-  border-color: var(--k-border);
-  color: var(--k-ink);
-}
-
-.filter-count {
-  color: var(--k-muted);
-}
-
-.object-head {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--k-border-soft);
-  padding: 0.42rem 0.875rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.58rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--k-muted);
-}
-
-.file-rows {
-  padding-bottom: 1.25rem;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.65rem;
-}
-
-.file-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.52rem 0.875rem;
-  border-bottom: 1px solid var(--k-border-soft);
-  color: var(--k-ink);
-  opacity: 0.82;
-}
-
-.file-row.is-selected {
-  background: var(--k-signal-soft);
-  font-weight: 500;
-  opacity: 1;
-}
-
-.file-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.file-dot {
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 999px;
-  background: var(--k-signal);
-}
-
-.file-size {
-  color: var(--k-muted);
-}
-
-/* Overlapping Transfer Strip + Signature Signal Share Card */
-.showroom-overlap {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 768px) {
-  .showroom-overlap {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .transfer-card {
-    grid-column: span 6 / span 6;
-    margin-top: 0.5rem;
-  }
-
-  .share-card {
-    grid-column: span 6 / span 6;
-    margin-top: -2rem;
-  }
-}
-
-.transfer-card {
-  min-width: 0;
-  border-radius: 0.75rem;
-  border: 1px solid var(--k-border);
-  background: var(--k-surface-frost);
-  padding: 1rem;
-  backdrop-filter: blur(8px);
-}
-
-.transfer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.65625rem;
-}
-
-.transfer-name {
-  font-weight: 500;
-  color: var(--k-ink);
-}
-
-.transfer-pct {
-  font-weight: 500;
-  color: var(--k-signal);
-}
-
-.progress-track {
-  margin-top: 0.625rem;
-  height: 0.375rem;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--k-border);
-}
-
-.progress-fill {
-  height: 100%;
-  width: 68%;
-  border-radius: 999px;
-  background: var(--k-signal);
-}
-
-.transfer-sub {
-  margin: 0.5rem 0 0;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.59375rem;
-  color: var(--k-muted);
-}
-
-.share-card {
-  position: relative;
-  z-index: 10;
-  min-width: 0;
-  display: block;
-  border-radius: 0.75rem;
-  background: var(--k-signal);
-  padding: 1.25rem;
-  color: #ffffff;
-  text-decoration: none;
-  box-shadow: var(--k-shadow-signal);
-  transition: transform 150ms ease;
-}
-
-.share-card:hover {
-  transform: translateY(-2px);
-}
-
-.share-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.share-badge {
-  border-radius: 0.25rem;
-  background: rgba(255, 255, 255, 0.16);
-  padding: 0.125rem 0.4rem;
-  font-size: 0.5625rem;
-}
-
-.share-url {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0.625rem 0 0;
-  font-family: "Syne", ui-sans-serif, sans-serif;
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.share-arrow {
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.75rem;
-  opacity: 0.78;
-  transition: transform 150ms ease;
-}
-
-.share-card:hover .share-arrow {
-  transform: translateX(2px);
-}
-
-.share-foot {
-  margin: 0.3rem 0 0;
-  font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  color: rgba(255, 255, 255, 0.82);
 }
 
 /* Four Moments (Sharp 2x2 Architectural Grid) */
@@ -1848,9 +1403,12 @@ section[id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .soft-fade {
+  .rise {
     animation: none !important;
+  }
+
+  .shot-tab {
+    transition: none !important;
   }
 
   .reveal {

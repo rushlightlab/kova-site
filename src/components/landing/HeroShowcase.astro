@@ -1,259 +1,170 @@
 ---
-// Hero visual for the landing page: an interactive CSS mockup of the Kova browser.
-// To switch to real product screenshots, replace the markup and script in this file
-// with a <picture> (light/dark sources); index.astro and landing.css need no changes
-// beyond removing the now-unused .app-* styles.
-import { KOVA_VERSION } from "../../consts";
+// Hero visual for the landing page: real screenshots of the app, one tab per view.
+// Each view has light and dark WebPs (regenerate with `bun run screens`). The <source>
+// picks the dark file from prefers-color-scheme, so the image is right without JS; the
+// script below then follows the page's data-theme, which includes the theme toggle.
+const shots = [
+  {
+    id: "browse",
+    label: "Browse",
+    caption: "List view with type filters, pinned folders and the inspector.",
+    alt: "Kova in list view: a bucket's images folder with type filters and file sizes, and the inspector showing a preview and details of sample.jpg.",
+  },
+  {
+    id: "preview",
+    label: "Preview",
+    caption: "Grid view with thumbnails, and previews right in the inspector.",
+    alt: "Kova in grid view: image thumbnails for each file, and the inspector previewing sample.jpg with its key, size, type, modified date, storage class and ETag.",
+  },
+  {
+    id: "share",
+    label: "Share",
+    caption: "Share a file or folder with a passcode, a download limit and an expiry.",
+    alt: "The Create share link dialog in Kova with an optional passcode, access mode, max downloads, and expiry choices of 24 hours, 7 days, 30 days, never or a custom date.",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    caption: "Background jobs, scheduled backups, webhooks and cleanup in one place.",
+    alt: "Kova's System settings: a list of background jobs, the database backup schedule and retention, the activity webhook status, and storage cleanup.",
+  },
+];
+
+const sizes = "(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 100vw";
+
+const srcset = (id: string, theme: "light" | "dark") =>
+  `/screens/${id}-${theme}-960.webp 960w, /screens/${id}-${theme}-1600.webp 1600w`;
 ---
 
 <div class="hero-showroom">
-  <div class="rise rise-1 app-window">
-    <div class="app-chrome">
-      <div class="chrome-dots">
-        <span class="chrome-dot"></span>
-        <span class="chrome-dot"></span>
-        <span class="chrome-dot"></span>
-        <span class="chrome-url" id="window-url">kova.host / prod-r2</span>
-      </div>
-      <span class="chrome-version">v{KOVA_VERSION}</span>
+  <div class="rise rise-1 shot-frame">
+    <div class="shot-tabs" role="tablist" aria-label="Kova screens">
+      {
+        shots.map((shot, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`shot-tab-${shot.id}`}
+            class:list={["shot-tab", { "is-active": index === 0 }]}
+            aria-selected={index === 0 ? "true" : "false"}
+            aria-controls={`shot-${shot.id}`}
+            tabindex={index === 0 ? 0 : -1}
+            data-shot-tab
+          >
+            {shot.label}
+          </button>
+        ))
+      }
     </div>
 
-    <div class="app-shell">
-      <!-- Left rail: shell + bucket sidebar -->
-      <aside class="app-sidebar" aria-label="Demo sidebar">
-        <div>
-          <div class="shell-brand-row">
-            <span class="shell-brand">
-              <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-                <path d="M32 9L52 20.5L46 24L32 16L18 24L12 20.5L32 9Z"></path>
-                <path d="M32 21.5L40 26L32 30.5L24 26L32 21.5Z"></path>
-                <path d="M12 26.5L29.5 36.5V54.5L12 44.5V26.5Z"></path>
-                <path d="M52 26.5L34.5 36.5V54.5L52 44.5V26.5Z" fill-opacity="0.45"></path>
-              </svg>
-              <span>kova</span>
-            </span>
-          </div>
-
-          <p class="side-label" id="demo-conn-label">Connections</p>
-          <div class="conn-list" role="group" aria-labelledby="demo-conn-label">
-            <button type="button" data-conn="r2" class="conn-btn is-active" aria-pressed="true">
-              <span>prod-r2</span><span class="conn-tag">R2</span>
-            </button>
-            <button type="button" data-conn="s3" class="conn-btn" aria-pressed="false">
-              <span>backups-aws</span><span class="conn-tag">S3</span>
-            </button>
-            <button type="button" data-conn="minio" class="conn-btn" aria-pressed="false">
-              <span>homelab</span><span class="conn-tag">MI</span>
-            </button>
-          </div>
-
-          <p class="side-label">Pinned</p>
-          <div class="pinned-row" id="pinned-row">
-            <span class="pinned-star">★</span><span>assets / releases</span>
-          </div>
-
-          <p class="side-label">Buckets (3)</p>
-          <div class="bucket-list" id="bucket-list">
-            <div class="bucket-item is-active">assets</div>
-            <div class="bucket-item">media-public</div>
-            <div class="bucket-item">archives</div>
-          </div>
-        </div>
-
-        <div class="sidebar-foot">
-          <span>Settings</span>
-          <span>Ab</span>
-        </div>
-      </aside>
-
-      <!-- Inset browser sheet -->
-      <div class="app-inset-sheet">
-        <div class="sheet-toolbar">
-          <div class="sheet-crumb">
-            <span id="crumb">assets › releases</span>
-            <span class="pinned-star">★</span>
-          </div>
-          <div class="sheet-actions">
-            <span class="tool-kbd kbd-combo" aria-label="Command + K"
-              ><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span
-            >
-            <div class="tool-toggle" aria-hidden="true">
-              <span class="tool-toggle-item is-on">List</span>
-              <span class="tool-toggle-item">Grid</span>
-            </div>
-            <span class="tool-upload">+ Upload ▾</span>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-pills" aria-hidden="true">
-            <span class="filter-pill is-active">All</span>
-            <span class="filter-pill">Images</span>
-            <span class="filter-pill">Video</span>
-            <span class="filter-pill">Docs</span>
-          </div>
-          <span class="filter-count" id="object-count">4 items · 142.1 MB</span>
-        </div>
-
-        <div class="object-head">
-          <span>Name</span>
-          <span>Size</span>
-        </div>
-
-        <div id="file-rows" class="file-rows">
-          <div class="file-row">
-            <span>thumbnails/</span><span class="file-size">—</span>
-          </div>
-          <div class="file-row is-selected">
-            <span class="file-name">
-              <span class="file-dot"></span>manifest.json
-            </span>
-            <span class="file-size">4.2 KB</span>
-          </div>
-          <div class="file-row">
-            <span>launch-demo.mp4</span><span class="file-size">142 MB</span>
-          </div>
-          <div class="file-row">
-            <span>og-cover.webp</span><span class="file-size">96 KB</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Transfer strip + share card -->
-  <div class="showroom-overlap">
-    <div class="rise rise-3 transfer-card">
-      <div class="transfer-top">
-        <span class="transfer-name">dataset-v4.parquet</span>
-        <span class="transfer-pct">68%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill"></div>
-      </div>
-      <p class="transfer-sub">direct to bucket · pause &amp; resume</p>
-    </div>
-
-    <a
-      href="/docs/guides/scoped-shares/"
-      title="Read the Scoped Share Links guide"
-      class="rise rise-2 share-card"
-    >
-      <div class="share-top">
-        <span>share a folder</span>
-        <span class="share-badge">passcode · 24h</span>
-      </div>
-      <p class="share-url">
-        <span>kova.host/s/9x4k2</span>
-        <span class="share-arrow" aria-hidden="true">↗</span>
-      </p>
-      <p class="share-foot">read-only · tracked · zero keys</p>
-    </a>
+    {
+      shots.map((shot, index) => (
+        <figure
+          id={`shot-${shot.id}`}
+          class="shot-panel"
+          role="tabpanel"
+          aria-labelledby={`shot-tab-${shot.id}`}
+          hidden={index !== 0}
+        >
+          <picture>
+            <source
+              type="image/webp"
+              media="(prefers-color-scheme: dark)"
+              srcset={srcset(shot.id, "dark")}
+              sizes={sizes}
+              data-shot-dark
+            />
+            <img
+              class="shot-img"
+              src={`/screens/${shot.id}-light-1600.webp`}
+              srcset={srcset(shot.id, "light")}
+              sizes={sizes}
+              width="1600"
+              height="900"
+              alt={shot.alt}
+              decoding="async"
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchpriority={index === 0 ? "high" : "auto"}
+            />
+          </picture>
+          <figcaption class="shot-caption">{shot.caption}</figcaption>
+        </figure>
+      ))
+    }
   </div>
 </div>
 
 <script is:inline>
   (function () {
-    var datasets = {
-      r2: {
-        winUrl: "kova.host / prod-r2",
-        crumb: "assets › releases",
-        pinned: "assets / releases",
-        buckets: ["assets", "media-public", "archives"],
-        count: "4 items · 142.1 MB",
-        rows: [
-          ["thumbnails/", "—", false],
-          ["manifest.json", "4.2 KB", true],
-          ["launch-demo.mp4", "142 MB", false],
-          ["og-cover.webp", "96 KB", false],
-        ],
-      },
-      s3: {
-        winUrl: "kova.host / backups-aws",
-        crumb: "db-snapshots › 2026",
-        pinned: "db-snapshots / 2026",
-        buckets: ["db-snapshots", "audit-cold", "terraform-state"],
-        count: "4 items · 3.65 GB",
-        rows: [
-          ["daily/", "—", false],
-          ["prod-2026-11-24.sql.zst", "1.84 GB", true],
-          ["prod-2026-11-23.sql.zst", "1.81 GB", false],
-          ["checksums.sha256", "1.4 KB", false],
-        ],
-      },
-      minio: {
-        winUrl: "kova.host / homelab",
-        crumb: "media › raw",
-        pinned: "media / raw",
-        buckets: ["media", "docker-backups", "scratch"],
-        count: "4 items · 636.6 MB",
-        rows: [
-          ["studio-captures/", "—", false],
-          ["kova-walkthrough.mov", "612 MB", true],
-          ["brand-kit.zip", "24.6 MB", false],
-          ["README.md", "2.9 KB", false],
-        ],
-      },
-    };
+    var root = document.documentElement;
+    var darkSources = document.querySelectorAll("[data-shot-dark]");
 
-    function el(tag, className, text) {
-      var node = document.createElement(tag);
+    // Follow the page theme (stored choice or toggle), not only the OS setting.
+    function syncTheme() {
+      var dark = root.dataset.theme === "dark";
 
-      if (className) node.className = className;
-
-      if (text) node.textContent = text;
-
-      return node;
+      darkSources.forEach(function (source) {
+        source.media = dark ? "all" : "not all";
+      });
     }
 
-    function renderRow(row) {
-      var item = el("div", row[2] ? "file-row is-selected" : "file-row");
-      var name = el("span", row[2] ? "file-name" : "");
+    syncTheme();
+    new MutationObserver(syncTheme).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
-      if (row[2]) name.appendChild(el("span", "file-dot"));
-      name.appendChild(document.createTextNode(row[0]));
-      item.appendChild(name);
-      item.appendChild(el("span", "file-size", row[1]));
+    // Tabs (WAI-ARIA tabs pattern: arrows, Home, End)
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-shot-tab]"));
 
-      return item;
+    function panelFor(tab) {
+      return document.getElementById(tab.getAttribute("aria-controls"));
     }
 
-    var buttons = document.querySelectorAll(".conn-btn");
+    function selectTab(tab, moveFocus) {
+      tabs.forEach(function (other) {
+        var active = other === tab;
+        var panel = panelFor(other);
 
-    buttons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var key = btn.dataset.conn;
-        var data = datasets[key];
+        other.setAttribute("aria-selected", active ? "true" : "false");
+        other.tabIndex = active ? 0 : -1;
+        other.classList.toggle("is-active", active);
 
-        if (!data) return;
+        if (panel) panel.hidden = !active;
+      });
 
-        document.getElementById("window-url").textContent = data.winUrl;
-        document.getElementById("crumb").textContent = data.crumb;
-        document.getElementById("object-count").textContent = data.count;
+      if (moveFocus) tab.focus();
+    }
 
-        var pinned = document.getElementById("pinned-row");
-        pinned.replaceChildren(el("span", "pinned-star", "★"), el("span", "", data.pinned));
+    // Start loading a hidden view's image as soon as its tab is pointed at or focused.
+    function warm(tab) {
+      var img = panelFor(tab)?.querySelector("img");
 
-        var buckets = document.getElementById("bucket-list");
-        buckets.replaceChildren.apply(
-          buckets,
-          data.buckets.map(function (name, idx) {
-            return el("div", idx === 0 ? "bucket-item is-active" : "bucket-item", name);
-          }),
-        );
+      if (img && img.loading === "lazy") img.loading = "eager";
+    }
 
-        buttons.forEach(function (other) {
-          var active = other.dataset.conn === key;
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        selectTab(tab, false);
+      });
+      tab.addEventListener("pointerenter", function () {
+        warm(tab);
+      });
+      tab.addEventListener("focus", function () {
+        warm(tab);
+      });
+      tab.addEventListener("keydown", function (ev) {
+        var next = null;
 
-          other.classList.toggle("is-active", active);
-          other.setAttribute("aria-pressed", active ? "true" : "false");
-        });
+        if (ev.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        else if (ev.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (ev.key === "Home") next = tabs[0];
+        else if (ev.key === "End") next = tabs[tabs.length - 1];
 
-        var rows = document.getElementById("file-rows");
-        rows.replaceChildren.apply(rows, data.rows.map(renderRow));
-        rows.classList.remove("soft-fade");
-        void rows.offsetWidth;
-        rows.classList.add("soft-fade");
+        if (next) {
+          ev.preventDefault();
+          selectTab(next, true);
+        }
       });
     });
   })();
