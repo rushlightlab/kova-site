@@ -2,6 +2,7 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 const SITE = process.env.SITE_URL ?? "https://kova.rushlightlab.com";
+const DOCS_OG_IMAGE = new URL("/og/kova-docs.png", SITE).href;
 
 const kovaCodeTheme = {
   name: "kova-obsidian",
@@ -46,6 +47,19 @@ export default defineConfig({
         baseUrl: "https://github.com/rushlightlab/kova-site/edit/main/",
       },
       lastUpdated: true,
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: DOCS_OG_IMAGE } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "Kova documentation: deploy, connect, and share safely.",
+          },
+        },
+        { tag: "meta", attrs: { name: "twitter:image", content: DOCS_OG_IMAGE } },
+      ],
       social: [
         {
           icon: "github",
