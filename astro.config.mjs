@@ -120,7 +120,10 @@ export default defineConfig({
         {
           label: "Using Kova",
           items: [
+            { label: "Shortcuts & Navigation", slug: "docs/guides/navigation-shortcuts" },
+            { label: "Uploads & Transfers", slug: "docs/guides/uploads-transfers" },
             { label: "File Previews & Formats", slug: "docs/guides/supported-formats" },
+            { label: "Global Search", slug: "docs/guides/global-search" },
             { label: "Scoped Share Links", slug: "docs/guides/scoped-shares" },
           ],
         },
