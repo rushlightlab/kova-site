@@ -645,7 +645,7 @@ section[id] {
   line-height: 1;
 }
 
-/* Four Moments (Sharp 2x2 Architectural Grid) */
+/* Moments (2-column grid) */
 .moments-section {
   border-bottom: 1px solid var(--k-border);
   background: var(--k-surface);

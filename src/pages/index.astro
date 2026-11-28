@@ -85,7 +85,7 @@ const comparison = [
 const faqs = [
   {
     q: "Does Kova copy my files?",
-    a: "No. Files go straight between your browser and your bucket with short-lived signed links. Kova only stores its own settings, the connection keys (encrypted), and, if you turn search on, an index of file names.",
+    a: "No. Files go straight between your browser and your bucket with short-lived signed links. Kova only stores its own settings, the connection keys (encrypted), and, if you turn search on, an index of file names. When you copy between two connections, the bytes pass through Kova on the way and aren't kept.",
   },
   {
     q: "What happens if I lose KOVA_ENCRYPTION_KEY?",
@@ -294,7 +294,7 @@ const navLinks = [
         </div>
       </section>
 
-      <!-- Four moments -->
+      <!-- What it does: six moments in a 2-column grid -->
       <section id="moments" class="moments-section">
         <div class="wrap">
           <div class="moments-header">
@@ -333,23 +333,45 @@ const navLinks = [
               </p>
             </div>
 
-            <div class="reveal moment-cell moment-left moment-bottom">
+            <div class="reveal moment-cell moment-left">
               <p class="kicker">03 / inspection</p>
               <h3>Look and edit without downloading.</h3>
               <p class="moment-body">
                 100+ formats open in place—images (including HEIC &amp; TIFF), Range video/audio,
                 PDFs, Parquet, SQLite, 3D models, Markdown, and JSON. Edit text files directly with
-                ETag conflict protection so nothing is overwritten blindly.
+                ETag conflict protection so nothing is overwritten blindly. On versioned buckets, the
+                Versions tab lets you preview, download, or restore an earlier copy.
               </p>
             </div>
 
-            <div class="reveal moment-cell moment-right moment-bottom">
+            <div class="reveal moment-cell moment-right">
               <p class="kicker">04 / access, sharing &amp; audit</p>
               <h3>Send the link, keep the keys.</h3>
               <p class="moment-body">
                 Share a folder or upload dropbox with a passcode, expiry, and download limits, or
                 scope members to exact buckets and prefixes with Passkeys &amp; OIDC—backed by
                 AES-256-GCM credentials and an append-only audit log.
+              </p>
+            </div>
+
+            <div class="reveal moment-cell moment-left moment-bottom">
+              <p class="kicker">05 / folders &amp; bulk changes</p>
+              <h3>Change a thousand files at once.</h3>
+              <p class="moment-body">
+                Rename, move, or delete whole folders, drag files and folders onto a folder to move them, and
+                rename many files at once with a live before-and-after preview. Big jobs run on the
+                server in the background, with progress, a Cancel button, and a list of anything that
+                failed.
+              </p>
+            </div>
+
+            <div class="reveal moment-cell moment-right moment-bottom">
+              <p class="kicker">06 / across providers</p>
+              <h3>Copy from R2 to S3 in one step.</h3>
+              <p class="moment-body">
+                Copy files and folders to any bucket on any connection. A dry run shows what will be
+                copied, skipped, or replaced first; then Kova streams the copy server-side and keeps
+                content types, caching headers, and custom metadata.
               </p>
             </div>
           </div>
