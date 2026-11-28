@@ -125,6 +125,10 @@ export default defineConfig({
           items: [
             { label: "RBAC & Per-Scope Rules", slug: "docs/security/rbac-scopes" },
             { label: "Passkeys & OIDC / SSO", slug: "docs/security/passkeys-oidc" },
+            {
+              label: "Encryption Key Rotation",
+              slug: "docs/security/encryption-key-rotation",
+            },
           ],
         },
         {
@@ -134,7 +138,7 @@ export default defineConfig({
               label: "Reverse Proxies & Trusted IPs",
               slug: "docs/self-hosting/reverse-proxy-trusted-ips",
             },
-            { label: "Backups & Key Rotation", slug: "docs/self-hosting/backups-restore" },
+            { label: "Backups & Restore", slug: "docs/self-hosting/backups-restore" },
           ],
         },
         {

@@ -1,0 +1,113 @@
+---
+title: Backups & Restore
+description: Back up Kova's SQLite database with the built-in scheduler or a helper container, and restore it on the distroless image.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Everything Kova knows lives in one SQLite file, `/data/kova.db`: users, encrypted connections, scope rules, share links, pinned folders, search indexes, and the Activity log. Your files stay in your buckets and are never part of a Kova backup.
+
+A backup is only useful together with the **`KOVA_ENCRYPTION_KEY`** that was active when it was taken. Keep your env file in a password manager, separate from the backups.
+
+## Built-in backups
+
+Admins manage backups in **Settings → Administration → System**:
+
+- **Scheduled backups:** Kova writes a consistent copy of the database with SQLite's `VACUUM INTO` to `/data/backups/` on the schedule you choose. It runs while Kova is serving requests, so there's no downtime.
+- **Back up now:** Takes a backup immediately, for example right before an upgrade.
+- **Download:** Saves any backup file to your computer.
+- **Copy to a bucket (optional):** Uploads each backup to a bucket on one of your connections, so a copy survives if the server's disk is lost.
+
+`/data/backups/` sits on the same volume as the database. It protects you from a bad upgrade or a mistake, not from losing the volume. Use the bucket copy or download backups regularly for that.
+
+To copy backup files off the server without the UI, use `docker cp`. It works on the distroless image because it doesn't need a shell inside the container:
+
+```bash
+docker cp kova:/data/backups/. ./kova-backups/
+```
+
+## Manual backup with a helper container
+
+The Kova image is distroless, so it has no shell and no `sqlite3`. Run `sqlite3` from a small helper container that mounts the same volume instead:
+
+```bash
+docker run --rm \
+  -v kova_data:/data \
+  -v "$PWD":/backup \
+  --entrypoint sqlite3 \
+  alpine/sqlite \
+  /data/kova.db "VACUUM INTO '/backup/kova-$(date +%F).db'"
+```
+
+`VACUUM INTO` produces a clean, consistent copy even while Kova is running. Replace `kova_data` with your volume name (`docker volume ls`). Compose prefixes it with the project name, for example `kova_kova_data`. For a bind mount, use the host path instead, such as `-v /srv/kova-data:/data`.
+
+If you'd rather not use a third-party image, stop Kova and archive the whole volume with the official `alpine` image:
+
+```bash
+docker stop kova
+docker run --rm -v kova_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/kova-data-$(date +%F).tgz -C /data .
+docker start kova
+```
+
+## Restore
+
+<Steps>
+
+1. **Stop and remove the Kova container.** The volume and your data stay in place.
+
+   ```bash
+   docker rm -f kova
+   ```
+
+2. **Copy the backup into the volume.** This replaces `kova.db`, removes the old write-ahead log files, and gives the file back to Kova's non-root user:
+
+   ```bash
+   docker run --rm -v kova_data:/data -v "$PWD":/backup alpine sh -c '
+     rm -f /data/kova.db-wal /data/kova.db-shm &&
+     cp /backup/kova-2026-11-28.db /data/kova.db &&
+     chown 65532:65532 /data/kova.db'
+   ```
+
+   Built-in backups are already on the volume. Copy one into place with `cp /data/backups/<file> /data/kova.db` in the same command.
+
+3. **Start Kova with the same env file** that was in use when the backup was taken, so `KOVA_ENCRYPTION_KEY` matches:
+
+   ```bash
+   docker run -d --name kova --restart unless-stopped \
+     --env-file kova.env \
+     -p 127.0.0.1:3000:3000 -v kova_data:/data \
+     ghcr.io/rushlightlab/kova:0.1
+   ```
+
+   With Compose, run `docker compose up -d` instead.
+
+4. **Check that it's healthy**, then sign in and open a connection:
+
+   ```bash
+   curl -fsS http://127.0.0.1:3000/api/health
+   ```
+
+</Steps>
+
+<Aside type="caution" title="Restoring into an older Kova version">
+  Kova migrates the database forward on startup, but not backward. Restore a backup into the same
+  Kova version that created it or a newer one, never an older one.
+</Aside>
+
+To restore a `tar` archive of the whole volume instead, replace step 2 with:
+
+```bash
+docker run --rm -v kova_data:/data -v "$PWD":/backup alpine sh -c '
+  find /data -mindepth 1 -delete &&
+  tar xzf /backup/kova-data-2026-11-28.tgz -C /data &&
+  chown -R 65532:65532 /data'
+```
+
+## Turso / libSQL
+
+When `KOVA_TURSO_URL` is set, Kova doesn't use `/data/kova.db`, and the built-in backups don't cover the remote database. Use your libSQL host's own backups or point-in-time restore. See [Turso / libSQL](/docs/self-hosting/turso-libsql/).
+
+## Rotating the encryption key
+
+Changing `KOVA_ENCRYPTION_KEY` is a separate procedure. See [Encryption Key Rotation](/docs/security/encryption-key-rotation/).

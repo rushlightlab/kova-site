@@ -1,0 +1,65 @@
+---
+title: Encryption Key Rotation
+description: Replace KOVA_ENCRYPTION_KEY with KOVA_ENCRYPTION_KEY_PREVIOUS and the re-encryption CLI.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Kova encrypts each saved access key and secret key with `AES-256-GCM` using `KOVA_ENCRYPTION_KEY`. To change that key, Kova reads old values with `KOVA_ENCRYPTION_KEY_PREVIOUS` while a one-shot CLI re-encrypts them with the new key.
+
+Rotation needs **two restarts**. Between them, Kova keeps working: it decrypts with whichever key matches.
+
+<Steps>
+
+1. **Back up** the database and your current env file. See [Backups & Restore](/docs/self-hosting/backups-restore/).
+
+2. **Generate a new key** and edit your env file so the new key is current and the old one is kept as previous:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+   ```dotenv title="kova.env"
+   KOVA_ENCRYPTION_KEY=<new-64-hex-key>
+   KOVA_ENCRYPTION_KEY_PREVIOUS=<old-64-hex-key>
+   ```
+
+3. **Restart #1: recreate the container** so it picks up both keys. `docker restart` isn't enough, because Docker reads the env file only when it creates a container:
+
+   ```bash
+   docker rm -f kova
+   docker run -d --name kova ... --env-file kova.env ...   # your usual command
+   # Compose: docker compose up -d
+   ```
+
+4. **Re-encrypt saved credentials** with the CLI that ships in the image:
+
+   ```bash
+   docker exec kova bun apps/server/dist/crypto/reencrypt-cli.js
+   # Key rotation complete. Scanned 3 connection(s), re-encrypted 3.
+   ```
+
+   In a source checkout, run `bun run cli:reencrypt` instead.
+
+5. **Restart #2: remove `KOVA_ENCRYPTION_KEY_PREVIOUS`** from the env file and recreate the container again.
+
+6. **Save the new key** in your password manager. Backups taken before step 4 still need the old key.
+
+</Steps>
+
+<Aside type="caution" title="Rotation signs people out">
+  Unless `KOVA_AUTH_SECRET` is set, Kova derives its session secret from `KOVA_ENCRYPTION_KEY`.
+  Changing the key then signs every user out and asks share visitors to enter passcodes again. Set
+  `KOVA_AUTH_SECRET` once (see [Environment
+  Variables](/docs/getting-started/environment-variables/)) to keep sessions separate from the
+  encryption key.
+</Aside>
+
+## If the key is lost
+
+Kova can't decrypt saved credentials without the key, and there's no recovery path. Your buckets and files are unaffected, and so are users, scope rules, share links, and the Activity log. To recover:
+
+1. Set a new `KOVA_ENCRYPTION_KEY` and recreate the container.
+2. In **Settings → Administration → Connections**, edit each connection and enter its access key and secret key again.
+
+If you have a backup **and** the env file from the same time, restoring both is quicker. See [Backups & Restore](/docs/self-hosting/backups-restore/#restore).
