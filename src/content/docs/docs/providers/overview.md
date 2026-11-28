@@ -1,21 +1,46 @@
 ---
 title: Storage Providers & Presets
-description: Supported S3-compatible providers and non-destructive capability probing.
+description: Supported S3-compatible providers, their preset defaults, and how Kova tests a connection without changing anything.
 ---
 
-Kova ships with 10 built-in presets: **AWS S3**, **Cloudflare R2**, **Backblaze B2**, **MinIO**, **Garage**, **RustFS**, **DigitalOcean Spaces**, **Wasabi**, **Hetzner Object Storage**, and **Custom S3 Endpoint**.
+Kova works with any S3-compatible storage. Each preset fills in the defaults the provider needs, and you can change any of them before saving.
 
-## Non-Destructive Capability Probing
+| Preset                 | Default region | Endpoint format                                 | Path-style URLs |
+| :--------------------- | :------------- | :---------------------------------------------- | :-------------- |
+| AWS S3                 | `us-east-1`    | Optional (leave empty)                          | Off             |
+| Cloudflare R2          | `auto`         | `https://<account_id>.r2.cloudflarestorage.com` | Off             |
+| Backblaze B2           | `us-west-004`  | `https://s3.<region>.backblazeb2.com`           | Off             |
+| MinIO                  | `us-east-1`    | `http://localhost:9000`                         | On              |
+| Garage                 | `garage`       | `http://localhost:3900`                         | On              |
+| RustFS                 | `us-east-1`    | `http://localhost:9000`                         | On              |
+| DigitalOcean Spaces    | `nyc3`         | `https://<region>.digitaloceanspaces.com`       | Off             |
+| Wasabi                 | `us-east-1`    | `https://s3.<region>.wasabisys.com`             | Off             |
+| Hetzner Object Storage | `fsn1`         | `https://<region>.your-objectstorage.com`       | Off             |
+| Custom S3 Endpoint     | `us-east-1`    | Your endpoint                                   | On              |
 
-Clicking **Test & detect permissions** runs three safe read-only checks without creating dummy buckets:
+Provider guides: [Cloudflare R2](/docs/providers/cloudflare-r2/) · [AWS S3](/docs/providers/aws-s3/) · [Backblaze B2](/docs/providers/backblaze-b2/) · [MinIO, Garage & RustFS](/docs/providers/minio-garage-rustfs/).
 
-1. `ListBuckets` — detects account-level vs. bucket-scoped keys.
-2. `ListObjectsV2(MaxKeys: 1)` — confirms object read access.
-3. `GetBucketCors` — detects whether CORS is configured and manageable.
+## Adding a connection
 
-For bucket-scoped keys (common on Cloudflare R2 and Backblaze B2), enter the bucket name(s) in **Allowed buckets**.
+Admins add connections in **Settings → Administration → Connections → Add connection**. The form asks for:
 
-## Provider Notes
+- **Connection name** and **Region**.
+- **Endpoint URL**, optional for AWS S3.
+- **Access Key ID** and **Secret Access Key**. Kova encrypts both with `KOVA_ENCRYPTION_KEY` before saving.
+- **Specific buckets** (optional): list bucket names when the key is limited to certain buckets and can't list all of them, which is common with Cloudflare R2 and Backblaze B2 keys.
+- **Use path-style URLs**: needed for most self-hosted servers such as MinIO and Garage.
+- **Transfer files through Kova**: send file bytes through the server instead of straight from the browser. See [CORS & Transfers Through Kova](/docs/providers/cors-and-proxy/).
 
-- **MinIO:** Open-source MinIO configures CORS globally on the server (`MINIO_API_CORS_ALLOW_ORIGIN`, defaulting to `*`) rather than through per-bucket S3 CORS APIs. Use server-level CORS configuration or Kova's **Proxy fallback** toggle if direct browser requests are blocked.
-- **Garage:** API keys cannot create buckets over S3 by default — pre-create buckets with `garage bucket create` or enable `create_bucket` permission on the key. Kova also verifies ETags via `HeadObject` before editor saves so overwrite conflict detection works even though Garage does not natively enforce `If-Match` on `PutObject`.
+## Test & detect buckets
+
+**Test & detect buckets** runs three read-only checks. It never creates or changes anything:
+
+1. `ListBuckets`: finds the buckets the key can see, or tells you the key is limited to specific buckets.
+2. `ListObjectsV2` with `MaxKeys: 1`: confirms the key can read objects.
+3. `GetBucketCors`: checks whether the bucket has a CORS rule and whether the key may manage it.
+
+Discovered buckets appear as chips. Click one to add it to **Specific buckets**. If the test fails, the message includes a hint for the most common causes, such as a bucket-limited key or a missing permission.
+
+## Checksums
+
+Recent AWS SDK versions add CRC checksums to every upload by default, which Cloudflare R2, Backblaze B2, MinIO, and several other providers reject or handle differently. Kova only sends and validates checksums when an operation requires them, on every preset, so uploads work the same everywhere. If you still see checksum errors, see [Troubleshooting](/docs/reference/troubleshooting/#checksum-errors).

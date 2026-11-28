@@ -110,7 +110,7 @@ export default defineConfig({
           label: "Storage Providers",
           items: [
             { label: "Provider Overview & Presets", slug: "docs/providers/overview" },
-            { label: "CORS & Proxy Fallback", slug: "docs/providers/cors-and-proxy" },
+            { label: "CORS & Transfers Through Kova", slug: "docs/providers/cors-and-proxy" },
           ],
         },
         {

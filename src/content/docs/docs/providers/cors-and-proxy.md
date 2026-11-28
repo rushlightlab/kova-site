@@ -1,11 +1,15 @@
 ---
-title: CORS & Proxy Fallback
-description: Configure direct browser-to-S3 transfers or enable streaming Proxy Fallback.
+title: CORS & Transfers Through Kova
+description: Let browsers upload straight to your bucket with a CORS rule, or send file bytes through Kova instead.
 ---
 
-By default, Kova streams uploads and downloads directly between your browser and S3/R2 using short-lived presigned URLs.
+By default, file bytes never pass through Kova. Your browser uploads, downloads, and previews files **directly** against the bucket using short-lived presigned URLs. Kova only signs the requests.
 
-## Recommended Bucket CORS JSON
+For that to work, the bucket must allow requests from your Kova address with a CORS rule. If you can't add one, turn on **Transfer files through Kova** for the connection.
+
+## The CORS rule
+
+This is the rule Kova applies itself. Replace the origin with your exact `KOVA_BASE_URL` (scheme, host, and port, no trailing slash):
 
 ```json
 [
@@ -13,16 +17,33 @@ By default, Kova streams uploads and downloads directly between your browser and
     "AllowedHeaders": ["*"],
     "AllowedMethods": ["GET", "PUT", "POST", "DELETE", "HEAD"],
     "AllowedOrigins": ["https://kova.example.com"],
-    "ExposeHeaders": ["ETag", "Content-Length", "Content-Type"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Content-Type", "x-amz-request-id"],
     "MaxAgeSeconds": 3600
   }
 ]
 ```
 
-## Streaming Proxy Fallback
+`ETag` must be exposed: multipart uploads read each part's ETag from the response, and editing a file uses it to detect conflicts.
 
-If you do not have permission to configure CORS on a bucket, enable **Proxy fallback** on the connection. Kova streams bytes through Web Streams without buffering files in RAM.
+## Ways to set it
 
-## Open-Source MinIO
+- **CORS checker:** In **Settings → Administration → Connections**, check a connection's buckets to see whether the rule is in place, copy the JSON, or apply it with one click. Applying needs a key that's allowed to change bucket CORS.
+- **When creating a bucket in Kova:** Keep **Configure CORS automatically for direct browser uploads** ticked.
+- **In your provider's console or CLI:** See the page for [Cloudflare R2](/docs/providers/cloudflare-r2/#cors), [AWS S3](/docs/providers/aws-s3/#cors), [Backblaze B2](/docs/providers/backblaze-b2/#cors), or [MinIO, Garage & RustFS](/docs/providers/minio-garage-rustfs/#cors).
 
-Open-source MinIO returns `501 NotImplemented` for per-bucket S3 `PutBucketCors` and `GetBucketCors` requests. Instead of per-bucket rules, configure CORS globally on your MinIO server with `MINIO_API_CORS_ALLOW_ORIGIN` (which defaults to `*`), or enable **Proxy fallback** on the connection in Kova.
+## Transfer files through Kova
+
+Turn on **Transfer files through Kova** when editing a connection in **Settings → Administration → Connections**. Uploads, downloads, and previews for that connection then stream through the Kova server instead of going straight to the bucket. Kova streams the bytes without holding whole files in memory, and large uploads are sent in parts.
+
+Use it when:
+
+- You can't change the bucket's CORS settings, or the provider doesn't support per-bucket CORS.
+- The storage endpoint is only reachable from the Kova server, for example MinIO on an internal Docker network or a LAN address your browser can't reach.
+
+The trade-off is bandwidth: every byte travels through your server, and through your reverse proxy, so raise its upload limit and timeouts (see the [proxy examples](/docs/self-hosting/reverse-proxy-trusted-ips/#proxy-examples)).
+
+Share links with a download limit always stream through Kova, so each counted download is exactly one fetch.
+
+## Open-source MinIO
+
+Open-source MinIO returns `501 NotImplemented` for per-bucket `PutBucketCors` and `GetBucketCors`. Configure CORS for the whole server with `MINIO_API_CORS_ALLOW_ORIGIN` (it defaults to `*`), or turn on **Transfer files through Kova**. See [MinIO, Garage & RustFS](/docs/providers/minio-garage-rustfs/).

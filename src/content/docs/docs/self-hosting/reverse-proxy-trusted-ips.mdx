@@ -1,0 +1,121 @@
+---
+title: Reverse Proxies & Trusted IPs
+description: Put Kova behind Caddy, Nginx, Traefik, or Cloudflare and make sure it sees real client IPs.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Kova uses the client IP for sign-in rate limits, share passcode lockouts, sessions, and the Activity log. By default it ignores `X-Forwarded-For` and `CF-Connecting-IP`, so nobody can fake their address by sending those headers.
+
+Behind a reverse proxy, every request arrives from the proxy. Tell Kova which address the proxy connects from with `KOVA_TRUSTED_PROXIES`, and it will read the forwarded client IP from that proxy only.
+
+## Which address to trust
+
+Trust the address Kova actually **sees** the proxy connect from. That isn't always the obvious one:
+
+| Setup                                                                  | Address Kova sees                                            | Example                                   |
+| :--------------------------------------------------------------------- | :----------------------------------------------------------- | :---------------------------------------- |
+| Caddy/Nginx on the host, Kova in Docker on `-p 127.0.0.1:3000:3000`    | The Docker **bridge gateway**, not `127.0.0.1`               | `KOVA_TRUSTED_PROXIES=172.17.0.1/32`      |
+| Proxy container on the same Docker network (Compose, Dokploy, Coolify) | The proxy container's IP on that network                     | `KOVA_TRUSTED_PROXIES=172.30.0.10/32`     |
+| Kova and the proxy both running directly on the host (no Docker)       | Loopback                                                     | `KOVA_TRUSTED_PROXIES=127.0.0.1/32`       |
+| `cloudflared` tunnel container on the same Docker network              | The `cloudflared` container's IP, plus the Cloudflare header | See [Cloudflare](#cloudflare-tunnel--cdn) |
+
+Find the gateway of the default bridge, or of a Compose network:
+
+```bash
+docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}'
+docker network inspect <project>_default --format '{{(index .IPAM.Config 0).Gateway}}'
+```
+
+Find a proxy container's IP on a network it shares with Kova:
+
+```bash
+docker inspect <proxy-container> \
+  --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}}{{println}}{{end}}'
+```
+
+Container IPs can change when containers are recreated. Pin the proxy's address on a dedicated network, as the [Caddy TLS stack](/docs/deploy/docker-compose/#https-with-caddy) does with `ipv4_address: 172.30.0.10`.
+
+<Aside type="caution" title="Trust one address, not a network">
+  Never list broad ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) or a whole shared
+  container subnet. Anything else on that network could then send a fake `X-Forwarded-For` and pose
+  as any IP. Trust the bridge gateway only while Kova's port is published on `127.0.0.1`, so only
+  processes on the host itself arrive through it.
+</Aside>
+
+## Format
+
+`KOVA_TRUSTED_PROXIES` takes a comma-separated list:
+
+- **IPv4 addresses or CIDRs:** `172.17.0.1/32`, `172.30.0.10`.
+- **Exact IPv6 addresses:** `fd00::10`. IPv6 **CIDR ranges are not supported** and are silently ignored.
+- **A hop count**, such as `1`: Kova takes the client IP that many entries from the right of `X-Forwarded-For`, but only when the connection comes from a loopback or private address. Prefer an explicit address when you can.
+
+From a trusted proxy, Kova walks `X-Forwarded-For` from right to left and uses the first address that isn't itself trusted.
+
+## Check that it works
+
+Sign out, sign in again, and open **Settings → Profile & security**. The new session should show your real public IP. If it shows `172.17.0.1` or another internal address, the proxy isn't trusted yet: check which address Kova sees using the table above.
+
+## Cloudflare Tunnel / CDN
+
+Generic proxies such as Caddy or Nginx pass a client-sent `CF-Connecting-IP` header through unchanged, so Kova ignores it unless you opt in. When Kova sits **directly** behind Cloudflare (a `cloudflared` tunnel, or Cloudflare proxying straight to Kova), set both:
+
+```dotenv
+KOVA_TRUSTED_PROXIES=<cloudflared-container-ip>/32
+KOVA_CLIENT_IP_HEADER=cf-connecting-ip
+```
+
+`KOVA_CLIENT_IP_HEADER` has no effect on its own. Kova reads `CF-Connecting-IP` only from a peer listed in `KOVA_TRUSTED_PROXIES`, and falls back to `X-Forwarded-For` when the header is missing. If Cloudflare sits in front of Caddy, Nginx, or Traefik, keep trusting that proxy and leave `KOVA_CLIENT_IP_HEADER` unset unless the proxy overwrites `CF-Connecting-IP` from Cloudflare's own addresses.
+
+## Proxy examples
+
+Each of these forwards to Kova on port `3000` and sets `X-Forwarded-For`. Raise upload limits and timeouts if you turn on **Transfer files through Kova** for a connection, since file bytes then pass through the proxy.
+
+### Caddy
+
+```txt title="Caddyfile"
+kova.example.com {
+	encode zstd gzip
+	reverse_proxy kova:3000
+}
+```
+
+Caddy adds `X-Forwarded-For` and has no request body limit by default. Use `127.0.0.1:3000` instead of `kova:3000` when Caddy runs on the host.
+
+### Nginx
+
+```nginx title="/etc/nginx/conf.d/kova.conf"
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name kova.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/kova.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/kova.example.com/privkey.pem;
+
+    client_max_body_size 0;      # needed for transfers through Kova
+    proxy_request_buffering off;
+    proxy_read_timeout 300s;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### Traefik
+
+```yaml title="docker-compose.yml (labels on the kova service)"
+labels:
+  - traefik.enable=true
+  - traefik.http.routers.kova.rule=Host(`kova.example.com`)
+  - traefik.http.routers.kova.entrypoints=websecure
+  - traefik.http.routers.kova.tls.certresolver=letsencrypt
+  - traefik.http.services.kova.loadbalancer.server.port=3000
+```
+
+Traefik sets `X-Forwarded-For` by default. Trust the Traefik container's IP on the shared network; the [Dokploy](/docs/deploy/dokploy/#trusted-proxy) and [Coolify](/docs/deploy/coolify/#trusted-proxy) pages show how to find it.

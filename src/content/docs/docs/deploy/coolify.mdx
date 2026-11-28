@@ -49,7 +49,7 @@ docker inspect <kova-container> \
   --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}}{{println}}{{end}}'
 ```
 
-Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
+Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network) and click **Restart**. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnel--cdn).
 
 ## Upgrade
 

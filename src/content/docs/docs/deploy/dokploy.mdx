@@ -76,7 +76,7 @@ docker inspect dokploy-traefik \
   --format '{{(index .NetworkSettings.Networks "dokploy-network").IPAddress}}'
 ```
 
-Set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment** and redeploy. Do not list the entire `dokploy-network` subnet—other apps share that network, and listing it lets them spoof forwarded client IPs. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
+Set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment** and redeploy. Do not list the entire `dokploy-network` subnet—other apps share that network, and listing it lets them spoof forwarded client IPs. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnel--cdn).
 
 ## Upgrade
 

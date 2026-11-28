@@ -36,7 +36,7 @@ Even if a file has an unrecognized or missing extension, Kova inspects its S3 `C
 
 - **Auto-load cap (2 MB)**: Text and code files larger than 2 MB pause auto-loading so your browser stays responsive. Click **Peek first 256 KB** to inspect the start of the file via an HTTP `Range` request.
 - **ETag conflict guard**: Saving edits (`⌘S` / `Ctrl+S`) sends an `If-Match` precondition against the object's ETag. If another user or process modified the file in the meantime, Kova blocks the overwrite with a clear `412` conflict notice.
-- **CORS & Proxy Fallback**: Viewers fetch directly from your S3/R2 bucket via short-lived presigned URLs when CORS is configured, or stream seamlessly through Kova's server when **Proxy Fallback** is enabled on the connection.
+- **Direct or through Kova**: Viewers fetch directly from your bucket with short-lived presigned URLs when the bucket has a CORS rule for your Kova address, or stream through the Kova server when **Transfer files through Kova** is on for the connection. See [CORS & Transfers Through Kova](/docs/providers/cors-and-proxy/).
 
 ## Security Model
 
