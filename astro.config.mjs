@@ -140,6 +140,14 @@ export default defineConfig({
           items: [
             { label: "Shortcuts & Navigation", slug: "docs/guides/navigation-shortcuts" },
             { label: "Uploads & Transfers", slug: "docs/guides/uploads-transfers" },
+            { label: "Downloads & Links", slug: "docs/guides/downloads" },
+            {
+              label: "Folder Operations & Background Jobs",
+              slug: "docs/guides/folders-background-jobs",
+            },
+            { label: "Bulk Rename", slug: "docs/guides/bulk-rename" },
+            { label: "Copy to Another Bucket", slug: "docs/guides/copy-between-buckets" },
+            { label: "Version History", slug: "docs/guides/version-history" },
             { label: "File Previews & Formats", slug: "docs/guides/supported-formats" },
             { label: "Global Search", slug: "docs/guides/global-search" },
             { label: "Scoped Share Links", slug: "docs/guides/scoped-shares" },

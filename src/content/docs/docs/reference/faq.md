@@ -5,7 +5,7 @@ description: Short answers to common questions about Kova, your files, keys, pro
 
 ## Does Kova copy or store my files?
 
-No. Files stay in your buckets. By default your browser uploads and downloads straight to the bucket with short-lived signed URLs, and Kova only signs the requests. Kova stores its own settings in one SQLite file: users, encrypted connection keys, scope rules, share links, pinned folders, the Activity log, and, if you turn search on, an index of file names and sizes. It never stores file contents.
+No. Files stay in your buckets. By default your browser uploads and downloads straight to the bucket with short-lived signed URLs, and Kova only signs the requests. Kova stores its own settings in one SQLite file: users, encrypted connection keys, scope rules, share links, pinned folders, the Activity log, and, if you turn search on, an index of file names and sizes. It never stores file contents. When you use [Copy to](/docs/guides/copy-between-buckets/) between two connections, the bytes stream through the Kova server on their way to the other bucket and aren't kept.
 
 ## What happens if I lose `KOVA_ENCRYPTION_KEY`?
 
