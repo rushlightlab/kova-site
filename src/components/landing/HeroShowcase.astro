@@ -1,0 +1,171 @@
+---
+// Hero visual for the landing page: real screenshots of the app, one tab per view.
+// Each view has light and dark WebPs (regenerate with `bun run screens`). The <source>
+// picks the dark file from prefers-color-scheme, so the image is right without JS; the
+// script below then follows the page's data-theme, which includes the theme toggle.
+const shots = [
+  {
+    id: "browse",
+    label: "Browse",
+    caption: "List view with type filters, pinned folders and the inspector.",
+    alt: "Kova in list view: a bucket's images folder with type filters and file sizes, and the inspector showing a preview and details of sample.jpg.",
+  },
+  {
+    id: "preview",
+    label: "Preview",
+    caption: "Grid view with thumbnails, and previews right in the inspector.",
+    alt: "Kova in grid view: image thumbnails for each file, and the inspector previewing sample.jpg with its key, size, type, modified date, storage class and ETag.",
+  },
+  {
+    id: "share",
+    label: "Share",
+    caption: "Share a file or folder with a passcode, a download limit and an expiry.",
+    alt: "The Create share link dialog in Kova with an optional passcode, access mode, max downloads, and expiry choices of 24 hours, 7 days, 30 days, never or a custom date.",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    caption: "Background jobs, scheduled backups, webhooks and cleanup in one place.",
+    alt: "Kova's System settings: a list of background jobs, the database backup schedule and retention, the activity webhook status, and storage cleanup.",
+  },
+];
+
+const sizes = "(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 100vw";
+
+const srcset = (id: string, theme: "light" | "dark") =>
+  `/screens/${id}-${theme}-960.webp 960w, /screens/${id}-${theme}-1600.webp 1600w`;
+---
+
+<div class="hero-showroom">
+  <div class="rise rise-1 shot-frame">
+    <div class="shot-tabs" role="tablist" aria-label="Kova screens">
+      {
+        shots.map((shot, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`shot-tab-${shot.id}`}
+            class:list={["shot-tab", { "is-active": index === 0 }]}
+            aria-selected={index === 0 ? "true" : "false"}
+            aria-controls={`shot-${shot.id}`}
+            tabindex={index === 0 ? 0 : -1}
+            data-shot-tab
+          >
+            {shot.label}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      shots.map((shot, index) => (
+        <figure
+          id={`shot-${shot.id}`}
+          class="shot-panel"
+          role="tabpanel"
+          aria-labelledby={`shot-tab-${shot.id}`}
+          hidden={index !== 0}
+        >
+          <picture>
+            <source
+              type="image/webp"
+              media="(prefers-color-scheme: dark)"
+              srcset={srcset(shot.id, "dark")}
+              sizes={sizes}
+              data-shot-dark
+            />
+            <img
+              class="shot-img"
+              src={`/screens/${shot.id}-light-1600.webp`}
+              srcset={srcset(shot.id, "light")}
+              sizes={sizes}
+              width="1600"
+              height="900"
+              alt={shot.alt}
+              decoding="async"
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchpriority={index === 0 ? "high" : "auto"}
+            />
+          </picture>
+          <figcaption class="shot-caption">{shot.caption}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var darkSources = document.querySelectorAll("[data-shot-dark]");
+
+    // Follow the page theme (stored choice or toggle), not only the OS setting.
+    function syncTheme() {
+      var dark = root.dataset.theme === "dark";
+
+      darkSources.forEach(function (source) {
+        source.media = dark ? "all" : "not all";
+      });
+    }
+
+    syncTheme();
+    new MutationObserver(syncTheme).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    // Tabs (WAI-ARIA tabs pattern: arrows, Home, End)
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-shot-tab]"));
+
+    function panelFor(tab) {
+      return document.getElementById(tab.getAttribute("aria-controls"));
+    }
+
+    function selectTab(tab, moveFocus) {
+      tabs.forEach(function (other) {
+        var active = other === tab;
+        var panel = panelFor(other);
+
+        other.setAttribute("aria-selected", active ? "true" : "false");
+        other.tabIndex = active ? 0 : -1;
+        other.classList.toggle("is-active", active);
+
+        if (panel) panel.hidden = !active;
+      });
+
+      if (moveFocus) tab.focus();
+    }
+
+    // Start loading a hidden view's image as soon as its tab is pointed at or focused.
+    function warm(tab) {
+      var img = panelFor(tab)?.querySelector("img");
+
+      if (img && img.loading === "lazy") img.loading = "eager";
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        selectTab(tab, false);
+      });
+      tab.addEventListener("pointerenter", function () {
+        warm(tab);
+      });
+      tab.addEventListener("focus", function () {
+        warm(tab);
+      });
+      tab.addEventListener("keydown", function (ev) {
+        var next = null;
+
+        if (ev.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        else if (ev.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (ev.key === "Home") next = tabs[0];
+        else if (ev.key === "End") next = tabs[tabs.length - 1];
+
+        if (next) {
+          ev.preventDefault();
+          selectTab(next, true);
+        }
+      });
+    });
+  })();
+</script>

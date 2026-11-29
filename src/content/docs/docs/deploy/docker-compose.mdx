@@ -19,7 +19,7 @@ Save as `docker-compose.yml` (matching Kova's hardened [example Compose file](ht
 ```yaml title="docker-compose.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1.0
+    image: ghcr.io/rushlightlab/kova:0.2
     container_name: kova
     restart: unless-stopped
     read_only: true
@@ -46,11 +46,18 @@ volumes:
   kova_data:
 ```
 
-Create `.env` next to it (`chmod 600 .env` and never commit it to Git). Generate `KOVA_ENCRYPTION_KEY` with `openssl rand -hex 32`:
+Create `.env` next to it **once**, with a generated encryption key. The `test -e` guard makes sure re-running the command never replaces an existing key:
+
+```bash
+test -e .env || printf 'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n' \
+  "$(openssl rand -hex 32)" > .env
+chmod 600 .env
+```
+
+Save a copy of `.env` in your password manager and never commit it to Git. Then add anything else you need:
 
 ```dotenv title=".env"
 KOVA_BASE_URL=http://localhost:3000
-# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
 KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
 # Recommended on public hosts (skips unauthenticated /setup):
 KOVA_ADMIN_EMAIL=you@example.com
@@ -72,7 +79,7 @@ The repository's [`deploy/`](https://github.com/rushlightlab/kova/tree/main/depl
 ```yaml title="docker-compose.tls.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1.0
+    image: ghcr.io/rushlightlab/kova:0.2
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -146,12 +153,19 @@ Create `Caddyfile` alongside `docker-compose.tls.yml`:
 }
 ```
 
-Create `.env` in the same directory:
+Create `.env` in the same directory with a generated key (the same one-liner as above, with your domain):
+
+```bash
+test -e .env || printf 'KOVA_DOMAIN=kova.example.com\nKOVA_BASE_URL=https://kova.example.com\nKOVA_ENCRYPTION_KEY=%s\n' \
+  "$(openssl rand -hex 32)" > .env
+chmod 600 .env
+```
+
+Then add the Admin seed so `/setup` is closed before the server is reachable:
 
 ```dotenv title=".env"
 KOVA_DOMAIN=kova.example.com
 KOVA_BASE_URL=https://kova.example.com
-# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
 KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
 KOVA_ADMIN_EMAIL=you@example.com
 KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
@@ -182,13 +196,15 @@ See [Environment Variables](/docs/getting-started/environment-variables/) for OI
 
 ## Upgrade
 
-Back up `/data/kova.db`, bump the image tag in your Compose file, and recreate:
+Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)). With `image: ghcr.io/rushlightlab/kova:0.2`, pulling again picks up the newest `0.2.x` release. For a new minor version, change the tag (for example to `:0.3`) first. Keep the same `.env` and `kova_data` volume:
 
 ```bash
 docker compose pull && docker compose up -d
 # TLS stack:
 docker compose -f docker-compose.tls.yml pull && docker compose -f docker-compose.tls.yml up -d
 ```
+
+`docker compose up -d` also recreates the container after you edit `.env`. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/) for rollback.
 
 ## Troubleshooting
 

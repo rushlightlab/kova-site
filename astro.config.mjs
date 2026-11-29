@@ -2,6 +2,7 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 const SITE = process.env.SITE_URL ?? "https://kova.rushlightlab.com";
+const DOCS_OG_IMAGE = new URL("/og/kova-docs.png", SITE).href;
 
 const kovaCodeTheme = {
   name: "kova-obsidian",
@@ -34,7 +35,7 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: "kova",
+      title: "Kova",
       description:
         "Your buckets. One clean view. Self-hosted S3 & R2 object storage client in one container.",
       logo: {
@@ -42,6 +43,23 @@ export default defineConfig({
         dark: "./src/assets/kova-mark-dark.svg",
       },
       favicon: "/favicon.svg",
+      editLink: {
+        baseUrl: "https://github.com/rushlightlab/kova-site/edit/main/",
+      },
+      lastUpdated: true,
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: DOCS_OG_IMAGE } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "Kova documentation: deploy, connect, and share safely.",
+          },
+        },
+        { tag: "meta", attrs: { name: "twitter:image", content: DOCS_OG_IMAGE } },
+      ],
       social: [
         {
           icon: "github",
@@ -110,13 +128,28 @@ export default defineConfig({
           label: "Storage Providers",
           items: [
             { label: "Provider Overview & Presets", slug: "docs/providers/overview" },
-            { label: "CORS & Proxy Fallback", slug: "docs/providers/cors-and-proxy" },
+            { label: "Cloudflare R2", slug: "docs/providers/cloudflare-r2" },
+            { label: "AWS S3", slug: "docs/providers/aws-s3" },
+            { label: "Backblaze B2", slug: "docs/providers/backblaze-b2" },
+            { label: "MinIO, Garage & RustFS", slug: "docs/providers/minio-garage-rustfs" },
+            { label: "CORS & Transfers Through Kova", slug: "docs/providers/cors-and-proxy" },
           ],
         },
         {
           label: "Using Kova",
           items: [
+            { label: "Shortcuts & Navigation", slug: "docs/guides/navigation-shortcuts" },
+            { label: "Uploads & Transfers", slug: "docs/guides/uploads-transfers" },
+            { label: "Downloads & Links", slug: "docs/guides/downloads" },
+            {
+              label: "Folder Operations & Background Jobs",
+              slug: "docs/guides/folders-background-jobs",
+            },
+            { label: "Bulk Rename", slug: "docs/guides/bulk-rename" },
+            { label: "Copy to Another Bucket", slug: "docs/guides/copy-between-buckets" },
+            { label: "Version History", slug: "docs/guides/version-history" },
             { label: "File Previews & Formats", slug: "docs/guides/supported-formats" },
+            { label: "Global Search", slug: "docs/guides/global-search" },
             { label: "Scoped Share Links", slug: "docs/guides/scoped-shares" },
           ],
         },
@@ -125,6 +158,12 @@ export default defineConfig({
           items: [
             { label: "RBAC & Per-Scope Rules", slug: "docs/security/rbac-scopes" },
             { label: "Passkeys & OIDC / SSO", slug: "docs/security/passkeys-oidc" },
+            {
+              label: "Encryption Key Rotation",
+              slug: "docs/security/encryption-key-rotation",
+            },
+            { label: "Activity Log & Webhooks", slug: "docs/security/activity-log-webhooks" },
+            { label: "SSRF & Private Endpoints", slug: "docs/security/ssrf-private-endpoints" },
           ],
         },
         {
@@ -134,12 +173,20 @@ export default defineConfig({
               label: "Reverse Proxies & Trusted IPs",
               slug: "docs/self-hosting/reverse-proxy-trusted-ips",
             },
-            { label: "Backups & Key Rotation", slug: "docs/self-hosting/backups-restore" },
+            { label: "Backups & Restore", slug: "docs/self-hosting/backups-restore" },
+            { label: "Upgrading & Health Checks", slug: "docs/self-hosting/upgrading" },
+            { label: "Turso / libSQL", slug: "docs/self-hosting/turso-libsql" },
           ],
         },
         {
           label: "Reference",
-          items: [{ label: "Architecture", slug: "docs/reference/architecture" }],
+          items: [
+            { label: "Architecture", slug: "docs/reference/architecture" },
+            { label: "API Overview", slug: "docs/reference/api-overview" },
+            { label: "Troubleshooting", slug: "docs/reference/troubleshooting" },
+            { label: "Changelog", slug: "docs/reference/changelog" },
+            { label: "FAQ", slug: "docs/reference/faq" },
+          ],
         },
       ],
     }),
