@@ -16,7 +16,7 @@ In your Dokploy project, click **Create Service → Compose** (`Raw` / editor mo
 ```yaml title="docker-compose.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1.0
+    image: ghcr.io/rushlightlab/kova:0.1
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -52,14 +52,14 @@ Dokploy writes the service's **Environment** tab to `.env`, and `env_file: .env`
 
    ```dotenv
    KOVA_BASE_URL=https://kova.example.com
-   # Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
+   # Generate once with: openssl rand -hex 32
    KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
    KOVA_ADMIN_EMAIL=you@example.com
    KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
    KOVA_TRUSTED_PROXIES=<traefik-ip>/32
    ```
 
-   Keep a backup of `KOVA_ENCRYPTION_KEY` in a password manager outside Dokploy. Replace `<traefik-ip>` with the `/32` address from [Trusted proxy](#trusted-proxy).
+   Generate the key once and save it in your password manager before you deploy. Dokploy keeps it in the service's **Environment** tab, so redeploys reuse it, but if the service is deleted the key goes with it. Replace `<traefik-ip>` with the `/32` address from [Trusted proxy](#trusted-proxy).
 
 2. In **Domains**, click **Add Domain**, select the `kova` service, set **Container Port** to `3000`, enable **HTTPS**, and pick **Let's Encrypt**.
 
@@ -76,15 +76,20 @@ docker inspect dokploy-traefik \
   --format '{{(index .NetworkSettings.Networks "dokploy-network").IPAddress}}'
 ```
 
-Set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment** and redeploy. Do not list the entire `dokploy-network` subnet—other apps share that network, and listing it lets them spoof forwarded client IPs. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnels--cdn).
+Set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment** and redeploy. Do not list the entire `dokploy-network` subnet—other apps share that network, and listing it lets them spoof forwarded client IPs. If Kova also sits behind Cloudflare CDN/Tunnel, see [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/#cloudflare-tunnel--cdn).
 
 ## Upgrade
 
-Back up `/data/kova.db` (see [Backups & Key Rotation](/docs/self-hosting/backups-restore/)), bump `ghcr.io/rushlightlab/kova:0.1.0` to the new release tag in the Compose editor, and click **Deploy**.
+Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)). Then either:
+
+- **Change the tag** in the Compose editor to the new release (for example `:0.1.1` or `:0.2`) and click **Deploy**. A new tag always makes Docker pull the new image.
+- **Keep `:0.1`** and run `docker pull ghcr.io/rushlightlab/kova:0.1` on the server before clicking **Deploy**, so the moving tag points at the newest `0.1.x` release.
+
+The **Environment** tab (including your `KOVA_ENCRYPTION_KEY`) and the `kova_data` volume stay as they are.
 
 ## Troubleshooting
 
-- **Pull fails with `denied: denied`:** The image is public, so this almost always means a stale `ghcr.io` credential on the host. Run `docker logout ghcr.io && docker pull ghcr.io/rushlightlab/kova:0.1.0` on the server (or remove the stale `ghcr.io` registry entry in Dokploy) and redeploy.
+- **Pull fails with `denied: denied`:** The image is public, so this almost always means a stale `ghcr.io` credential on the host. Run `docker logout ghcr.io && docker pull ghcr.io/rushlightlab/kova:0.1` on the server (or remove the stale `ghcr.io` registry entry in Dokploy) and redeploy.
 - **Sign-in returns `INVALID_ORIGIN`:** `KOVA_BASE_URL` does not match the browser origin (check for `http://` vs `https://` or leftover `kova.example.com`). Fix it in **Environment** and redeploy.
 - **HTTPS shows a `526` or Traefik's default certificate:** Ensure **Let's Encrypt** is selected under **Domains** and redeploy. Behind Cloudflare, use **Full (strict)** once the origin certificate is valid.
 - **`address already in use`:** The Compose file publishes a host `ports:` mapping. Replace it with `expose: ["3000"]` and route via **Domains**.

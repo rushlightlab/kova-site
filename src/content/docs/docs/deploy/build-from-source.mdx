@@ -16,7 +16,7 @@ Kova's published GHCR image is built directly from `Dockerfile` in the repositor
 git clone https://github.com/rushlightlab/kova.git
 cd kova
 cp .env.example .env
-# Generate a 32-byte key with `openssl rand -hex 32` and set KOVA_ENCRYPTION_KEY in .env
+# Paste the output of `openssl rand -hex 32` into KOVA_ENCRYPTION_KEY in .env (once, and keep it)
 docker build -t kova:local .
 ```
 

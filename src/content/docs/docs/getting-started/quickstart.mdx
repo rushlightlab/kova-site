@@ -5,24 +5,41 @@ description: Run Kova with Docker, Docker Compose, Dokploy, Coolify, or from sou
 
 import { Aside, CardGrid, LinkCard, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-Kova ships as one public image (`ghcr.io/rushlightlab/kova:0.1.0`) for `linux/amd64` and `linux/arm64` with embedded SQLite—no PostgreSQL, Redis, or registry login required. Pick how you want to run it; each tab is the shortest path, and its full page in [Deploy](/docs/deploy/) covers hardening, TLS, upgrades, and troubleshooting.
+Kova ships as one public image (`ghcr.io/rushlightlab/kova`) for `linux/amd64` and `linux/arm64` with embedded SQLite: no PostgreSQL, Redis, or registry login required. Pick how you want to run it. Each tab is the shortest path, and its full page in [Deploy](/docs/deploy/) covers hardening, TLS, upgrades, and troubleshooting.
+
+Every method has the same first step: create an env file with a generated `KOVA_ENCRYPTION_KEY` **once**, and keep it. Kova encrypts saved storage credentials with that key, so a container started with a new key can't read them.
 
 ## 1. Run Kova
 
 <Tabs syncKey="deploy-method">
 <TabItem label="Docker">
 
-```bash
-docker run -d --name kova \
-  --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -v kova_data:/data \
-  -e KOVA_BASE_URL="http://localhost:3000" \
-  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-  ghcr.io/rushlightlab/kova:0.1.0
-```
+<Steps>
 
-Open `http://localhost:3000` to create your initial Admin account on `/setup`. For `--env-file .env` templates, production read-only hardening, and headless Admin seeding, see [Docker](/docs/deploy/docker/#environment-variables).
+1. Create `kova.env` with a generated key (skipped if the file already exists):
+
+   ```bash
+   test -e kova.env || printf 'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n' \
+     "$(openssl rand -hex 32)" > kova.env
+   chmod 600 kova.env
+   ```
+
+2. Run Kova:
+
+   ```bash
+   docker run -d --name kova \
+     --restart unless-stopped \
+     --env-file kova.env \
+     -p 127.0.0.1:3000:3000 \
+     -v kova_data:/data \
+     ghcr.io/rushlightlab/kova:0.1
+   ```
+
+3. Open `http://localhost:3000` to create your Admin account on `/setup`.
+
+</Steps>
+
+For the read-only hardened flags and reverse-proxy setup, see [Docker](/docs/deploy/docker/).
 
 </TabItem>
 <TabItem label="Docker Compose">
@@ -32,7 +49,7 @@ Save as `docker-compose.yml`:
 ```yaml title="docker-compose.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1.0
+    image: ghcr.io/rushlightlab/kova:0.1
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -52,12 +69,12 @@ volumes:
   kova_data:
 ```
 
-Create `.env` next to it (generate the encryption key with `openssl rand -hex 32`):
+Create `.env` next to it with a generated key (skipped if the file already exists):
 
-```dotenv title=".env"
-KOVA_BASE_URL=http://localhost:3000
-# Generate with: openssl rand -hex 32
-KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
+```bash
+test -e .env || printf 'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n' \
+  "$(openssl rand -hex 32)" > .env
+chmod 600 .env
 ```
 
 Start Kova:
@@ -66,7 +83,7 @@ Start Kova:
 docker compose up -d
 ```
 
-Open `http://localhost:3000`. For automatic HTTPS with Caddy and narrow `172.30.0.10/32` proxy trust, see [Docker Compose](/docs/deploy/docker-compose/#https-with-caddy).
+Open `http://localhost:3000`. For automatic HTTPS with Caddy and `KOVA_TRUSTED_PROXIES` pinned to Caddy's `172.30.0.10/32`, see [Docker Compose](/docs/deploy/docker-compose/#https-with-caddy).
 
 </TabItem>
 <TabItem label="Dokploy">
@@ -79,7 +96,7 @@ Open `http://localhost:3000`. For automatic HTTPS with Caddy and narrow `172.30.
 
    ```dotenv
    KOVA_BASE_URL=https://kova.example.com
-   # Generate with: openssl rand -hex 32
+   # Generate once with: openssl rand -hex 32 (and save it in your password manager)
    KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
    KOVA_ADMIN_EMAIL=you@example.com
    KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
@@ -98,7 +115,7 @@ Set `KOVA_TRUSTED_PROXIES` to Traefik's `/32` IP as shown in [Dokploy](/docs/dep
 
 <Steps>
 
-1. Choose **+ New → Docker Image** and enter `ghcr.io/rushlightlab/kova:0.1.0`.
+1. Choose **+ New → Docker Image** and enter `ghcr.io/rushlightlab/kova:0.1`.
 
 2. Under **General**, set **Ports Exposes** to `3000`.
 
@@ -108,7 +125,7 @@ Set `KOVA_TRUSTED_PROXIES` to Traefik's `/32` IP as shown in [Dokploy](/docs/dep
 
    ```dotenv
    KOVA_BASE_URL=https://kova.example.com
-   # Generate with: openssl rand -hex 32
+   # Generate once with: openssl rand -hex 32 (and save it in your password manager)
    KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
    KOVA_ADMIN_EMAIL=you@example.com
    KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
@@ -129,7 +146,7 @@ Set `KOVA_TRUSTED_PROXIES` to `coolify-proxy`'s `/32` IP as shown in [Coolify](/
 git clone https://github.com/rushlightlab/kova.git
 cd kova
 cp .env.example .env
-# Generate a key with `openssl rand -hex 32` and set KOVA_ENCRYPTION_KEY in .env
+# Paste the output of `openssl rand -hex 32` into KOVA_ENCRYPTION_KEY in .env
 docker build -t kova:local .
 docker run -d --name kova \
   --read-only --tmpfs /tmp \
@@ -151,18 +168,18 @@ Open `http://localhost:3000`. For running the Bun and Vite dev servers directly,
 - **Headless / public servers:** Always pass `KOVA_ADMIN_EMAIL` and `KOVA_ADMIN_PASSWORD` (minimum 12 characters with mixed case, number, and symbol) so `/setup` is skipped automatically on first boot.
 
 <Aside type="caution" title="Back up KOVA_ENCRYPTION_KEY separately">
-  Kova encrypts all saved S3 credentials in SQLite with `AES-256-GCM`. Keep `KOVA_ENCRYPTION_KEY` in
-  a password manager outside `/data`. When rotating keys later, set `KOVA_ENCRYPTION_KEY_PREVIOUS`
-  and run the built-in rotation script as shown in [Backups & Key
-  Rotation](/docs/self-hosting/backups-restore/).
+  Kova encrypts all saved S3 credentials in SQLite with `AES-256-GCM`. Keep your env file (or at
+  least `KOVA_ENCRYPTION_KEY`) in a password manager, outside `/data`. To change the key later, see
+  [Encryption Key Rotation](/docs/security/encryption-key-rotation/).
 </Aside>
 
 ## 3. Connect your first bucket
 
-1. Open **Settings → Connections** and click **Add connection**.
+1. Open **Settings → Administration → Connections** and click **Add connection**.
 2. Choose your preset (`Cloudflare R2`, `AWS S3`, `Backblaze B2`, `MinIO`, `Garage`, `RustFS`, `DigitalOcean Spaces`, `Wasabi`, `Hetzner`, or `Custom S3 Endpoint`).
-3. Click **Test & detect buckets** to verify read access, bucket discovery, and CORS status without creating dummy buckets.
-4. Click **Save connection** and start browsing. If your bucket cannot serve browser CORS, toggle **Proxy fallback** on the connection.
+3. Fill in the endpoint, region, and keys. Your provider's page under **Storage Providers** lists the exact values (for example [Cloudflare R2](/docs/providers/cloudflare-r2/)).
+4. Click **Test & detect buckets**. Kova runs read-only checks and lists the buckets the key can see, without creating anything.
+5. Click **Save connection** and start browsing. If uploads fail because the bucket has no CORS rule for your Kova address, add one (see [CORS & Transfers Through Kova](/docs/providers/cors-and-proxy/)) or turn on **Transfer files through Kova** for the connection.
 
 ## Next steps
 
@@ -179,12 +196,17 @@ Open `http://localhost:3000`. For running the Bun and Vite dev servers directly,
   />
   <LinkCard
     title="Storage providers & presets"
-    description="Capability probing, scoped R2/B2 keys, MinIO global CORS, and Garage defaults."
+    description="Endpoints, regions, key scopes, and CORS rules for each provider."
     href="/docs/providers/overview/"
   />
   <LinkCard
-    title="RBAC & Scoped Shares"
-    description="Assign member prefix scopes and create passcode-protected /s/:token links."
+    title="RBAC & per-scope rules"
+    description="Give members access to exact connections, buckets, and folders."
     href="/docs/security/rbac-scopes/"
+  />
+  <LinkCard
+    title="Scoped share links"
+    description="Create passcode-protected /s/:token links with expiry and download limits."
+    href="/docs/guides/scoped-shares/"
   />
 </CardGrid>

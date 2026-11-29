@@ -1,45 +1,68 @@
 ---
 title: Docker
-description: Run Kova with docker run locally or hardened behind a reverse proxy.
+description: Run Kova with docker run, keep your encryption key in an env file, and harden the container behind a reverse proxy.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside, Steps } from "@astrojs/starlight/components";
 
 Use `docker run` when trying Kova locally or deploying onto a host that already has Caddy, Nginx, or Traefik running.
 
-## Quick local run
+## Quick start
 
-```bash
-docker run -d --name kova \
-  --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -v kova_data:/data \
-  -e KOVA_BASE_URL="http://localhost:3000" \
-  -e KOVA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-  ghcr.io/rushlightlab/kova:0.1.0
-```
+<Steps>
 
-Open `http://localhost:3000/setup` to create your Admin account. If you are connecting to local MinIO, Garage, or RustFS on localhost/LAN, also add `-e KOVA_ALLOW_PRIVATE_ENDPOINTS=true`.
+1. Create `kova.env` once. It holds your encryption key, so the same key is used every time the container starts:
 
-## Environment variables
+   ```bash
+   # Skips if kova.env already exists, so re-running never replaces your key
+   test -e kova.env || printf 'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n' \
+     "$(openssl rand -hex 32)" > kova.env
+   chmod 600 kova.env
+   ```
 
-Keep secrets out of shell history by saving a `.env` file (`chmod 600 .env`, never committed to Git) and passing `--env-file .env`:
+2. Run Kova with that file:
 
-```dotenv title=".env"
+   ```bash
+   docker run -d --name kova \
+     --restart unless-stopped \
+     --env-file kova.env \
+     -p 127.0.0.1:3000:3000 \
+     -v kova_data:/data \
+     ghcr.io/rushlightlab/kova:0.1
+   ```
+
+3. Open `http://localhost:3000` and create your Admin account on `/setup`.
+
+</Steps>
+
+<Aside type="caution" title="Save kova.env somewhere safe">
+  Copy `kova.env` (or at least `KOVA_ENCRYPTION_KEY`) into your password manager. Without the key,
+  Kova can't decrypt the storage credentials it saved, and you'll have to enter every connection
+  again. Your files in the buckets are never affected.
+</Aside>
+
+No `openssl` on your machine? Any random 64-character hex string works, for example from a password manager's generator.
+
+## The env file
+
+Add more settings to `kova.env` as you need them. On a public server, seed the Admin account so `/setup` is never reachable:
+
+```dotenv title="kova.env"
 KOVA_BASE_URL=https://kova.example.com
-# Encrypts saved S3 credentials (32 bytes): openssl rand -hex 32
 KOVA_ENCRYPTION_KEY=<generated-64-hex-key>
 KOVA_ADMIN_EMAIL=you@example.com
 KOVA_ADMIN_PASSWORD=<strong-12+-char-password>
-# Only behind a reverse proxy: the proxy's /32 IP, nothing wider.
-# KOVA_TRUSTED_PROXIES=127.0.0.1/32
+# Only behind a reverse proxy, see "Behind a reverse proxy" below:
+# KOVA_TRUSTED_PROXIES=172.17.0.1/32
 # Uncomment for local/LAN MinIO, Garage, or RustFS endpoints:
 # KOVA_ALLOW_PRIVATE_ENDPOINTS=true
 ```
 
+Keep it at mode `600` and never commit it to Git. Docker reads `--env-file` only when the container is **created**, so after editing it, recreate the container (`docker rm -f kova`, then the same `docker run`). `docker restart` keeps the old values. See [Environment Variables](/docs/getting-started/environment-variables/) for every option.
+
 ## Hardened production run
 
-Because Kova ships as a distroless image running as non-root `65532:65532`, it runs cleanly with a read-only root filesystem, zero Linux capabilities, and `--env-file .env`:
+Kova ships as a distroless image running as non-root `65532:65532`, so it runs with a read-only root filesystem and no Linux capabilities:
 
 ```bash
 docker run -d --name kova \
@@ -49,10 +72,10 @@ docker run -d --name kova \
   --cap-drop ALL \
   --security-opt no-new-privileges:true \
   --stop-timeout 15 \
+  --env-file kova.env \
   -p 127.0.0.1:3000:3000 \
   -v kova_data:/data \
-  --env-file .env \
-  ghcr.io/rushlightlab/kova:0.1.0
+  ghcr.io/rushlightlab/kova:0.1
 ```
 
 <Aside type="note" title="Bind mounts require UID 65532">
@@ -61,26 +84,60 @@ docker run -d --name kova \
   kova-data && chown -R 65532:65532 kova-data`.
 </Aside>
 
-## Healthcheck & readiness
+## Behind a reverse proxy
 
-Kova bakes a native `HEALTHCHECK` calling `GET /api/health` on port `3000` (returns `{"status":"ok","db":"ok"}`):
+When Caddy or Nginx on the host forwards to `127.0.0.1:3000`, Docker hands the connection to Kova from the **bridge gateway**, not from `127.0.0.1`. Trust that gateway address so Kova sees real client IPs:
 
 ```bash
-curl -fsS http://127.0.0.1:3000/api/health
+docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}'
+# usually 172.17.0.1
 ```
+
+```dotenv title="kova.env"
+KOVA_TRUSTED_PROXIES=172.17.0.1/32
+```
+
+Only do this while the port is published on `127.0.0.1`, so nothing outside the host can reach Kova through that gateway. See [Reverse Proxies & Trusted IPs](/docs/self-hosting/reverse-proxy-trusted-ips/) for details.
+
+## Image tags
+
+| Tag       | What you get                                                        |
+| :-------- | :------------------------------------------------------------------ |
+| `:0.1`    | The newest `0.1.x` release. Pulling again picks up patch releases.  |
+| `:0.1.0`  | Exactly one release. Never changes.                                 |
+| `:latest` | The newest release of any version. Avoid it on servers you rely on. |
 
 ## Upgrade
 
-Back up `/data/kova.db` (see [Backups & Key Rotation](/docs/self-hosting/backups-restore/)), pull the new version tag, and recreate the container while keeping the same `.env` (`KOVA_ENCRYPTION_KEY`) and `kova_data` volume:
+Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)), then pull the new image and recreate the container with the **same** `kova.env` and `kova_data` volume:
 
 ```bash
-docker pull ghcr.io/rushlightlab/kova:0.1.0
-docker stop kova && docker rm kova
-# Re-run docker run --env-file .env with the new tag and same kova_data volume
+docker pull ghcr.io/rushlightlab/kova:0.1   # or the next minor tag, e.g. :0.2
+docker rm -f kova
+docker run -d --name kova \
+  --restart unless-stopped \
+  --env-file kova.env \
+  -p 127.0.0.1:3000:3000 \
+  -v kova_data:/data \
+  ghcr.io/rushlightlab/kova:0.1
+```
+
+Kova runs its database migrations on startup. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/) for version notes and rollback.
+
+## Health check
+
+The image has a built-in `HEALTHCHECK` that calls `GET /api/health` on port `3000`:
+
+```bash
+curl -fsS http://127.0.0.1:3000/api/health
+# {"status":"ok","version":"0.1.0","db":"ok","uptimeSec":42}
 ```
 
 ## Troubleshooting
 
-- **Cannot reach container on port `3000`:** Check `docker ps` and `docker logs kova`. Ensure `KOVA_ENCRYPTION_KEY` is at least 32 decoded bytes (64 hex characters or 44-char base64).
-- **`INVALID_ORIGIN` on login:** `KOVA_BASE_URL` must match the exact scheme, hostname, and port in your browser address bar.
-- **`Access blocked to private/loopback endpoints`:** Set `KOVA_ALLOW_PRIVATE_ENDPOINTS=true` if adding local MinIO, Garage, or RustFS endpoints.
+- **Container exits right away:** Run `docker logs kova`. The most common cause is a missing or short `KOVA_ENCRYPTION_KEY`; it must decode to 32 bytes (64 hex characters or 44 base64 characters).
+- **`INVALID_ORIGIN` on sign-in:** `KOVA_BASE_URL` must match the scheme, host, and port in your browser's address bar. Fix `kova.env` and recreate the container.
+- **Saved connections stopped working after a redeploy:** The container started with a different `KOVA_ENCRYPTION_KEY`. Put the original key back in `kova.env` and recreate the container.
+- **"Private/local endpoints are blocked by default":** Set `KOVA_ALLOW_PRIVATE_ENDPOINTS=true` to connect to MinIO, Garage, or RustFS on localhost or your LAN. See [SSRF & Private Endpoints](/docs/security/ssrf-private-endpoints/).
+
+More fixes are in [Troubleshooting](/docs/reference/troubleshooting/).
