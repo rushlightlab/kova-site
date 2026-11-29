@@ -9,7 +9,16 @@ Entries under **Unreleased** are not in a tagged release or a published image ye
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-11-29
+
 Phase 8 hardening and the v0.2 power features, from the 2026-11-28 project review.
+
+### Upgrading from 0.1
+
+- Back up the `/data` volume, then change the image tag from `:0.1` to `:0.2` (`:0.1` only receives 0.1.x patches). Keep the same `KOVA_ENCRYPTION_KEY` and volume.
+- Database migrations run automatically on start. Existing sessions, share links and saved credentials keep working.
+- Behaviour changes for Members: overwriting an existing file now needs `objects:edit` (not just `objects:upload`), and their temporary links last at most 24 hours.
+- Optional: set `KOVA_AUTH_SECRET` (32+ characters) so a future `KOVA_ENCRYPTION_KEY` rotation doesn't sign everyone out.
 
 ### Added
 
@@ -37,6 +46,9 @@ Phase 8 hardening and the v0.2 power features, from the 2026-11-28 project revie
 - Member presigned links are capped at 24 hours.
 - `KOVA_OIDC_ALLOW_IMPLICIT_LINKING` defaults to `true` so pre-created users can sign in with OIDC (the IdP must assert `email_verified`).
 - Versioned database migrations (`schema_migrations`).
+- Pinned folders can be reordered by dragging in **Manage pinned folders** (mouse, touch or keyboard); the sidebar follows that order.
+- The docked inspector slides open and closed; in grid view it slides over the cards so they re-lay out only once.
+- Truncated file names in grid view show the full name in a tooltip; long URLs and names wrap inside tooltips.
 
 ### Security
 
@@ -53,6 +65,13 @@ Phase 8 hardening and the v0.2 power features, from the 2026-11-28 project revie
 - Metadata edits can no longer be applied to the wrong file; unsaved edits prompt before being discarded.
 - Selection is limited to visible rows, so bulk actions never touch items hidden by a filter.
 - Admin-created users no longer leave a stray session.
+- Share links follow files and folders when they are moved or renamed (single rename, folder move, bulk rename).
+- Version history shows a clear notice when the key can't read bucket versioning instead of an Access Denied error.
+- Folder item counts no longer include the folder's placeholder object.
+- Activity log labels folder moves, folder deletes and bulk renames correctly; backups and other system events have their own System category.
+- Copy to defaults to the current bucket; files opened from ⌘K or a deep link are highlighted in the list; the jobs tray no longer covers the inspector.
+- Dev server (`bun run dev`) recovers on its own after a branch switch or large merge.
+- Pin rename/unpin buttons appear only for the hovered pin instead of for every pin while the sidebar is hovered.
 
 ## [0.1.0] — Initial Release
 

@@ -32,7 +32,7 @@ Every method has the same first step: create an env file with a generated `KOVA_
      --env-file kova.env \
      -p 127.0.0.1:3000:3000 \
      -v kova_data:/data \
-     ghcr.io/rushlightlab/kova:0.1
+     ghcr.io/rushlightlab/kova:0.2
    ```
 
 3. Open `http://localhost:3000` to create your Admin account on `/setup`.
@@ -49,7 +49,7 @@ Save as `docker-compose.yml`:
 ```yaml title="docker-compose.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1
+    image: ghcr.io/rushlightlab/kova:0.2
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -115,7 +115,7 @@ Set `KOVA_TRUSTED_PROXIES` to Traefik's `/32` IP as shown in [Dokploy](/docs/dep
 
 <Steps>
 
-1. Choose **+ New → Docker Image** and enter `ghcr.io/rushlightlab/kova:0.1`.
+1. Choose **+ New → Docker Image** and enter `ghcr.io/rushlightlab/kova:0.2`.
 
 2. Under **General**, set **Ports Exposes** to `3000`.
 

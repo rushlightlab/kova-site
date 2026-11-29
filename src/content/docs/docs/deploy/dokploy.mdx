@@ -16,7 +16,7 @@ In your Dokploy project, click **Create Service → Compose** (`Raw` / editor mo
 ```yaml title="docker-compose.yml"
 services:
   kova:
-    image: ghcr.io/rushlightlab/kova:0.1
+    image: ghcr.io/rushlightlab/kova:0.2
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -82,14 +82,14 @@ Set `KOVA_TRUSTED_PROXIES=<ip>/32` in **Environment** and redeploy. Do not list 
 
 Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)). Then either:
 
-- **Change the tag** in the Compose editor to the new release (for example `:0.1.1` or `:0.2`) and click **Deploy**. A new tag always makes Docker pull the new image.
-- **Keep `:0.1`** and run `docker pull ghcr.io/rushlightlab/kova:0.1` on the server before clicking **Deploy**, so the moving tag points at the newest `0.1.x` release.
+- **Change the tag** in the Compose editor to the new release (for example `:0.2.1` or `:0.3`) and click **Deploy**. A new tag always makes Docker pull the new image.
+- **Keep `:0.2`** and run `docker pull ghcr.io/rushlightlab/kova:0.2` on the server before clicking **Deploy**, so the moving tag points at the newest `0.2.x` release.
 
 The **Environment** tab (including your `KOVA_ENCRYPTION_KEY`) and the `kova_data` volume stay as they are.
 
 ## Troubleshooting
 
-- **Pull fails with `denied: denied`:** The image is public, so this almost always means a stale `ghcr.io` credential on the host. Run `docker logout ghcr.io && docker pull ghcr.io/rushlightlab/kova:0.1` on the server (or remove the stale `ghcr.io` registry entry in Dokploy) and redeploy.
+- **Pull fails with `denied: denied`:** The image is public, so this almost always means a stale `ghcr.io` credential on the host. Run `docker logout ghcr.io && docker pull ghcr.io/rushlightlab/kova:0.2` on the server (or remove the stale `ghcr.io` registry entry in Dokploy) and redeploy.
 - **Sign-in returns `INVALID_ORIGIN`:** `KOVA_BASE_URL` does not match the browser origin (check for `http://` vs `https://` or leftover `kova.example.com`). Fix it in **Environment** and redeploy.
 - **HTTPS shows a `526` or Traefik's default certificate:** Ensure **Let's Encrypt** is selected under **Domains** and redeploy. Behind Cloudflare, use **Full (strict)** once the origin certificate is valid.
 - **`address already in use`:** The Compose file publishes a host `ports:` mapping. Replace it with `expose: ["3000"]` and route via **Domains**.

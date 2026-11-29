@@ -84,7 +84,7 @@ docker start kova
    docker run -d --name kova --restart unless-stopped \
      --env-file kova.env \
      -p 127.0.0.1:3000:3000 -v kova_data:/data \
-     ghcr.io/rushlightlab/kova:0.1
+     ghcr.io/rushlightlab/kova:0.2
    ```
 
    With Compose, run `docker compose up -d` instead.
