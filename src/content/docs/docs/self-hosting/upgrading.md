@@ -9,11 +9,11 @@ Every release publishes three tags to `ghcr.io/rushlightlab/kova`:
 
 | Tag      | Example   | Moves when                                     |
 | :------- | :-------- | :--------------------------------------------- |
-| `X.Y.Z`  | `:0.1.0`  | Never. One exact release.                      |
-| `X.Y`    | `:0.1`    | A patch release comes out (`0.1.1`, `0.1.2`…). |
+| `X.Y.Z`  | `:0.2.0`  | Never. One exact release.                      |
+| `X.Y`    | `:0.2`    | A patch release comes out (`0.2.1`, `0.2.2`…). |
 | `latest` | `:latest` | Any release, including new minor versions.     |
 
-Use `:0.1` for bug fixes on pull, or an exact tag if you want to choose every update. Avoid `:latest` on servers you rely on. Check the [Changelog](/docs/reference/changelog/) before moving to a new minor version.
+Use `:0.2` for bug fixes on pull, or an exact tag if you want to choose every update. Avoid `:latest` on servers you rely on. Check the [Changelog](/docs/reference/changelog/) before moving to a new minor version.
 
 ## Upgrade checklist
 
@@ -23,15 +23,15 @@ Use `:0.1` for bug fixes on pull, or an exact tag if you want to choose every up
 
    ```bash
    # docker run
-   docker pull ghcr.io/rushlightlab/kova:0.1
+   docker pull ghcr.io/rushlightlab/kova:0.2
    docker rm -f kova
-   docker run -d --name kova --env-file kova.env -v kova_data:/data ... ghcr.io/rushlightlab/kova:0.1
+   docker run -d --name kova --env-file kova.env -v kova_data:/data ... ghcr.io/rushlightlab/kova:0.2
 
    # Docker Compose
    docker compose pull && docker compose up -d
    ```
 
-   For a new minor version, change the tag (for example to `:0.2`) first. Platform steps: [Docker](/docs/deploy/docker/#upgrade), [Docker Compose](/docs/deploy/docker-compose/#upgrade), [Dokploy](/docs/deploy/dokploy/#upgrade), [Coolify](/docs/deploy/coolify/#upgrade).
+   For a new minor version, change the tag (for example to `:0.3`) first. Platform steps: [Docker](/docs/deploy/docker/#upgrade), [Docker Compose](/docs/deploy/docker-compose/#upgrade), [Dokploy](/docs/deploy/dokploy/#upgrade), [Coolify](/docs/deploy/coolify/#upgrade).
 
 4. **Check health** and sign in.
 
@@ -54,7 +54,7 @@ curl -fsS http://127.0.0.1:3000/api/health
 ```
 
 ```json
-{ "status": "ok", "version": "0.1.0", "db": "ok", "uptimeSec": 3712 }
+{ "status": "ok", "version": "0.2.0", "db": "ok", "uptimeSec": 3712 }
 ```
 
 | Field       | Meaning                                                                          |

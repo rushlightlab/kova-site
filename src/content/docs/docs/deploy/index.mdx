@@ -25,7 +25,7 @@ Not sure? Start with [Docker Compose](/docs/deploy/docker-compose/) (including t
 - **`KOVA_BASE_URL`:** Set to the exact origin in your browser (for example `https://kova.example.com`). A mismatch causes auth origin errors and breaks WebAuthn Passkeys, OIDC callbacks, and `/s/:token` links.
 - **Headless Admin seed on public hosts:** Set `KOVA_ADMIN_EMAIL` and `KOVA_ADMIN_PASSWORD` (12+ chars with upper, lower, digit, and symbol) so `/setup` closes automatically before the container is reachable on the internet.
 - **TLS + `KOVA_TRUSTED_PROXIES`:** TLS is required outside localhost for Passkeys and secure cookies. Set `KOVA_TRUSTED_PROXIES` to the address your reverse proxy connects from, as a single `/32`, so rate limits and the Activity log see real client IPs.
-- **A version tag you control:** Images publish as `:X.Y.Z`, `:X.Y`, and `:latest`. Use `:0.1` to get patch releases when you pull, or `:0.1.0` to pin one release. Avoid `:latest` on servers you rely on. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/).
+- **A version tag you control:** Images publish as `:X.Y.Z`, `:X.Y`, and `:latest`. Use `:0.2` to get patch releases when you pull, or `:0.2.0` to pin one release. Avoid `:latest` on servers you rely on. See [Upgrading & Health Checks](/docs/self-hosting/upgrading/).
 
 <Aside type="caution" title="Security checklist before exposing Kova">
   Never leave `/setup` unseeded on a public IP without `KOVA_ADMIN_EMAIL` and `KOVA_ADMIN_PASSWORD`,
