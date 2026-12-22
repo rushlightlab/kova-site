@@ -39,58 +39,54 @@ const srcset = (id: string, theme: "light" | "dark") =>
 <div class="hero-showroom">
   <div class="rise rise-1 shot-frame">
     <div class="shot-tabs" role="tablist" aria-label="Kova screens">
-      {
-        shots.map((shot, index) => (
-          <button
-            type="button"
-            role="tab"
-            id={`shot-tab-${shot.id}`}
-            class:list={["shot-tab", { "is-active": index === 0 }]}
-            aria-selected={index === 0 ? "true" : "false"}
-            aria-controls={`shot-${shot.id}`}
-            tabindex={index === 0 ? 0 : -1}
-            data-shot-tab
-          >
-            {shot.label}
-          </button>
-        ))
-      }
+      {shots.map((shot, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`shot-tab-${shot.id}`}
+          class:list={["shot-tab", { "is-active": index === 0 }]}
+          aria-selected={index === 0 ? "true" : "false"}
+          aria-controls={`shot-${shot.id}`}
+          tabindex={index === 0 ? 0 : -1}
+          data-shot-tab
+        >
+          {shot.label}
+        </button>
+      ))}
     </div>
 
-    {
-      shots.map((shot, index) => (
-        <figure
-          id={`shot-${shot.id}`}
-          class="shot-panel"
-          role="tabpanel"
-          aria-labelledby={`shot-tab-${shot.id}`}
-          hidden={index !== 0}
-        >
-          <picture>
-            <source
-              type="image/webp"
-              media="(prefers-color-scheme: dark)"
-              srcset={srcset(shot.id, "dark")}
-              sizes={sizes}
-              data-shot-dark
-            />
-            <img
-              class="shot-img"
-              src={`/screens/${shot.id}-light-1600.webp`}
-              srcset={srcset(shot.id, "light")}
-              sizes={sizes}
-              width="1600"
-              height="900"
-              alt={shot.alt}
-              decoding="async"
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchpriority={index === 0 ? "high" : "auto"}
-            />
-          </picture>
-          <figcaption class="shot-caption">{shot.caption}</figcaption>
-        </figure>
-      ))
-    }
+    {shots.map((shot, index) => (
+      <figure
+        id={`shot-${shot.id}`}
+        class="shot-panel"
+        role="tabpanel"
+        aria-labelledby={`shot-tab-${shot.id}`}
+        hidden={index !== 0}
+      >
+        <picture>
+          <source
+            type="image/webp"
+            media="(prefers-color-scheme: dark)"
+            srcset={srcset(shot.id, "dark")}
+            sizes={sizes}
+            data-shot-dark
+          />
+          <img
+            class="shot-img"
+            src={`/screens/${shot.id}-light-1600.webp`}
+            srcset={srcset(shot.id, "light")}
+            sizes={sizes}
+            width="1600"
+            height="900"
+            alt={shot.alt}
+            decoding="async"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : "auto"}
+          />
+        </picture>
+        <figcaption class="shot-caption">{shot.caption}</figcaption>
+      </figure>
+    ))}
   </div>
 </div>
 
