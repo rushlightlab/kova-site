@@ -27,7 +27,7 @@ This is the rule Kova applies itself. Replace the origin with your exact `KOVA_B
 
 ## Ways to set it
 
-- **CORS checker:** When **Test & detect buckets** finds no CORS rule (**Browser CORS: not configured**), the test results show the rule for your Kova address. **Copy JSON** copies it, and **Apply to** _bucket_ sets it on the buckets you choose. Save the connection first; applying needs a key that's allowed to change bucket CORS. **Use server proxy instead** turns on **Transfer files through Kova** for the connection instead.
+- **CORS checker:** When **Test & detect buckets** finds no CORS rule (**Browser CORS: not configured**) and the connection is in direct mode, the test results show the rule for your Kova address. **Copy JSON** copies it, and **Apply to** _bucket_ sets it on the buckets you choose. Save the connection first; applying needs a key that's allowed to change bucket CORS. **Use server proxy instead** turns on **Transfer files through Kova** for the connection instead. With **Transfer files through Kova** already on, **Browser CORS** is shown as **not needed (server proxy)** and no rule is required.
 - **When creating a bucket in Kova:** Keep **Configure CORS automatically for direct browser uploads** ticked.
 - **In your provider's console or CLI:** See the page for [Cloudflare R2](/docs/providers/cloudflare-r2/#cors), [AWS S3](/docs/providers/aws-s3/#cors), [Backblaze B2](/docs/providers/backblaze-b2/#cors), or [MinIO, Garage & RustFS](/docs/providers/minio-garage-rustfs/#cors).
 

@@ -167,7 +167,9 @@ const navLinks = [
     </noscript>
   </head>
   <body>
-    <a href="#main" class="skip-link">Skip to content</a>
+    <a href="#main" class="skip-link">
+      Skip to content
+    </a>
 
     <header class="site-header" id="top">
       <div class="wrap header-inner">
@@ -186,7 +188,9 @@ const navLinks = [
           <a href="#providers">providers</a>
           <a href="#deploy">deploy</a>
           <a href="/docs/getting-started/quickstart/">docs</a>
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer">github ↗</a>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+            github ↗
+          </a>
         </nav>
 
         <div class="header-actions">
@@ -219,12 +223,12 @@ const navLinks = [
               aria-hidden="true"
             >
               <circle cx="10" cy="10" r="3.5"></circle>
-              <path
-                d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"
-              ></path>
+              <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"></path>
             </svg>
           </button>
-          <a href="/docs/getting-started/quickstart/" class="btn-signal-sm">Get started</a>
+          <a href="/docs/getting-started/quickstart/" class="btn-signal-sm">
+            Get started
+          </a>
 
           <!-- Mobile menu: <details> keeps it usable without JavaScript -->
           <details class="mobile-menu" id="mobile-menu">
@@ -253,8 +257,12 @@ const navLinks = [
               </svg>
             </summary>
             <nav class="mobile-menu-panel" aria-label="Mobile">
-              {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
-              <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
+              {navLinks.map((link) => (
+                <a href={link.href}>{link.label}</a>
+              ))}
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
               <a href="/docs/getting-started/quickstart/" class="btn-signal-lg mobile-menu-cta">
                 Get started
               </a>
@@ -271,23 +279,33 @@ const navLinks = [
           <HeroShowcase />
 
           <div class="hero-copy">
-            <h1 class="hero-title">Your buckets.<br />One clean view.</h1>
+            <h1 class="hero-title">
+              Your buckets.
+              <br />
+              One clean view.
+            </h1>
             <p class="hero-lead">
               A self-hosted browser for AWS S3, Cloudflare R2, Backblaze B2, MinIO, Garage, and
               RustFS that stays out of your way. Drop in a folder, preview files in place, find them
               across nested folders, and share a scoped link.
             </p>
             <div class="hero-actions">
-              <a href="#deploy" class="btn-signal-lg">Deploy with Docker</a>
+              <a href="#deploy" class="btn-signal-lg">
+                Deploy with Docker
+              </a>
               <a href="/docs/getting-started/quickstart/" class="link-underline">
                 Read the docs →
               </a>
             </div>
             <div class="hero-meta">
               <span>Free &amp; open source</span>
-              <span class="meta-sep" aria-hidden="true">·</span>
+              <span class="meta-sep" aria-hidden="true">
+                ·
+              </span>
               <span>Single container</span>
-              <span class="meta-sep" aria-hidden="true">·</span>
+              <span class="meta-sep" aria-hidden="true">
+                ·
+              </span>
               <span>Zero telemetry</span>
             </div>
           </div>
@@ -303,8 +321,8 @@ const navLinks = [
               <h2 class="section-heading">A few moments you&apos;ll use every day.</h2>
             </div>
             <p class="moments-sub">
-              Built for how object storage actually works—faster than any cloud console, calmer
-              than a desktop sync tool.
+              Built for how object storage actually works—faster than any cloud console, calmer than
+              a desktop sync tool.
             </p>
           </div>
 
@@ -324,12 +342,16 @@ const navLinks = [
               <p class="kicker">02 / search &amp; shortcuts</p>
               <h3>Find a file, not just a prefix.</h3>
               <p class="moment-body">
-                Cloud consoles only filter by prefix. Turn on search for a bucket and <span
-                  class="inline-key kbd-combo"
-                  aria-label="Command + K"
-                  ><kbd>⌘</kbd><span class="kbd-plus" aria-hidden="true">+</span><kbd>K</kbd></span
-                > finds files by any part of their name across nested folders, jumps to pinned folders,
-                or switches connections—no external search server.
+                Cloud consoles only filter by prefix. Turn on search for a bucket and{" "}
+                <span class="inline-key kbd-combo" aria-label="Command + K">
+                  <kbd>⌘</kbd>
+                  <span class="kbd-plus" aria-hidden="true">
+                    +
+                  </span>
+                  <kbd>K</kbd>
+                </span>{" "}
+                finds files by any part of their name across nested folders, jumps to pinned
+                folders, or switches connections—no external search server.
               </p>
             </div>
 
@@ -339,8 +361,8 @@ const navLinks = [
               <p class="moment-body">
                 100+ formats open in place—images (including HEIC &amp; TIFF), Range video/audio,
                 PDFs, Parquet, SQLite, 3D models, Markdown, and JSON. Edit text files directly with
-                ETag conflict protection so nothing is overwritten blindly. On versioned buckets, the
-                Versions tab lets you preview, download, or restore an earlier copy.
+                ETag conflict protection so nothing is overwritten blindly. On versioned buckets,
+                the Versions tab lets you preview, download, or restore an earlier copy.
               </p>
             </div>
 
@@ -358,10 +380,10 @@ const navLinks = [
               <p class="kicker">05 / folders &amp; bulk changes</p>
               <h3>Change a thousand files at once.</h3>
               <p class="moment-body">
-                Rename, move, or delete whole folders, drag files and folders onto a folder to move them, and
-                rename many files at once with a live before-and-after preview. Big jobs run on the
-                server in the background, with progress, a Cancel button, and a list of anything that
-                failed.
+                Rename, move, or delete whole folders, drag files and folders onto a folder to move
+                them, and rename many files at once with a live before-and-after preview. Big jobs
+                run on the server in the background, with progress, a Cancel button, and a list of
+                anything that failed.
               </p>
             </div>
 
@@ -383,33 +405,53 @@ const navLinks = [
         <div class="wrap deploy-grid">
           <div class="deploy-copy">
             <p class="kicker">deploy</p>
-            <h2 class="section-heading">One image.<br />Two steps.</h2>
+            <h2 class="section-heading">
+              One image.
+              <br />
+              Two steps.
+            </h2>
             <p class="deploy-desc">
               Everything ships in one lightweight distroless container with embedded SQLite—no
-              external database. Create your env file once, mount <span class="font-mono"
-                >/data</span
-              >, and bind port <span class="font-mono">3000</span>.
+              external database. Create your env file once, mount{" "}
+              <span class="font-mono">/data</span>, and bind port{" "}
+              <span class="font-mono">3000</span>.
             </p>
             <ul class="deploy-checks">
               <li>
-                <span class="check-mark" aria-hidden="true">✓</span>
+                <span class="check-mark" aria-hidden="true">
+                  ✓
+                </span>
                 <span>Multi-arch image (amd64 &amp; arm64)</span>
               </li>
               <li>
-                <span class="check-mark" aria-hidden="true">✓</span>
+                <span class="check-mark" aria-hidden="true">
+                  ✓
+                </span>
                 <span>Works with Caddy, Nginx, Traefik, Dokploy &amp; Coolify</span>
               </li>
               <li>
-                <span class="check-mark" aria-hidden="true">✓</span>
+                <span class="check-mark" aria-hidden="true">
+                  ✓
+                </span>
                 <span>Built-in health check, backups &amp; upgrades by tag</span>
               </li>
             </ul>
             <div class="deploy-links">
-              <a href="/docs/deploy/docker/" class="deploy-pill-link">Docker</a>
-              <a href="/docs/deploy/docker-compose/" class="deploy-pill-link">Compose + Caddy</a>
-              <a href="/docs/deploy/dokploy/" class="deploy-pill-link">Dokploy</a>
-              <a href="/docs/deploy/coolify/" class="deploy-pill-link">Coolify</a>
-              <a href="/docs/deploy/build-from-source/" class="deploy-pill-link">Source</a>
+              <a href="/docs/deploy/docker/" class="deploy-pill-link">
+                Docker
+              </a>
+              <a href="/docs/deploy/docker-compose/" class="deploy-pill-link">
+                Compose + Caddy
+              </a>
+              <a href="/docs/deploy/dokploy/" class="deploy-pill-link">
+                Dokploy
+              </a>
+              <a href="/docs/deploy/coolify/" class="deploy-pill-link">
+                Coolify
+              </a>
+              <a href="/docs/deploy/build-from-source/" class="deploy-pill-link">
+                Source
+              </a>
             </div>
             <div class="deploy-guide-wrap">
               <a href="/docs/getting-started/quickstart/" class="link-underline">
@@ -429,8 +471,10 @@ const navLinks = [
                     class="term-tab is-active"
                     aria-selected="true"
                     aria-controls="panel-docker"
-                    data-deploy-tab>docker run</button
+                    data-deploy-tab
                   >
+                    docker run
+                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -439,8 +483,10 @@ const navLinks = [
                     aria-selected="false"
                     aria-controls="panel-compose"
                     tabindex="-1"
-                    data-deploy-tab>compose.yml</button
+                    data-deploy-tab
                   >
+                    compose.yml
+                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -449,8 +495,10 @@ const navLinks = [
                     aria-selected="false"
                     aria-controls="panel-dokploy"
                     tabindex="-1"
-                    data-deploy-tab>dokploy</button
+                    data-deploy-tab
                   >
+                    dokploy
+                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -459,17 +507,22 @@ const navLinks = [
                     aria-selected="false"
                     aria-controls="panel-env"
                     tabindex="-1"
-                    data-deploy-tab>.env</button
+                    data-deploy-tab
                   >
+                    .env
+                  </button>
                 </div>
-                <button type="button" id="copy-btn" class="copy-btn">Copy</button>
+                <button type="button" id="copy-btn" class="copy-btn">
+                  Copy
+                </button>
               </div>
               <pre
                 id="panel-docker"
                 role="tabpanel"
                 aria-labelledby="tab-docker"
                 tabindex="0"
-                class="terminal-pre"><span class="tok-com"># 1. Create kova.env once. It holds your encryption key.</span>
+                class="terminal-pre"
+              ><span class="tok-com"># 1. Create kova.env once. It holds your encryption key.</span>
 <span class="tok-sig">test</span> -e kova.env || <span class="tok-sig">printf</span> <span class="tok-str">'KOVA_BASE_URL=http://localhost:3000\nKOVA_ENCRYPTION_KEY=%s\n'</span> \
   <span class="tok-str">"$(openssl rand -hex 32)"</span> &gt; kova.env
 
@@ -486,7 +539,8 @@ const navLinks = [
                 aria-labelledby="tab-compose"
                 tabindex="0"
                 class="terminal-pre"
-                hidden><span class="tok-com"># Create .env once (see the .env tab), then: docker compose up -d</span>
+                hidden
+              ><span class="tok-com"># Create .env once (see the .env tab), then: docker compose up -d</span>
 <span class="tok-sig">services:</span>
   kova:
     image: <span class="tok-str">{KOVA_IMAGE}</span>
@@ -507,7 +561,8 @@ const navLinks = [
                 aria-labelledby="tab-dokploy"
                 tabindex="0"
                 class="terminal-pre"
-                hidden><span class="tok-com"># Paste the .env tab into Dokploy's Environment tab</span>
+                hidden
+              ><span class="tok-com"># Paste the .env tab into Dokploy's Environment tab</span>
 <span class="tok-sig">services:</span>
   kova:
     image: <span class="tok-str">{KOVA_IMAGE}</span>
@@ -528,20 +583,23 @@ const navLinks = [
                 aria-labelledby="tab-env"
                 tabindex="0"
                 class="terminal-pre"
-                hidden><span class="tok-com"># Generate the key once with: openssl rand -hex 32</span>
+                hidden
+              ><span class="tok-com"># Generate the key once with: openssl rand -hex 32</span>
 <span class="tok-com"># and keep this file in your password manager.</span>
 <span class="tok-sig">KOVA_BASE_URL</span>=<span class="tok-str">https://kova.example.com</span>
 <span class="tok-sig">KOVA_ENCRYPTION_KEY</span>=<span class="tok-str">&lt;generated-64-hex-key&gt;</span>
 <span class="tok-sig">KOVA_ADMIN_EMAIL</span>=<span class="tok-str">you@example.com</span>
 <span class="tok-sig">KOVA_ADMIN_PASSWORD</span>=<span class="tok-str">&lt;strong-12+-char-password&gt;</span></pre>
               <p class="terminal-note">
-                <span class="terminal-note-pin" aria-hidden="true">!</span>
-                <span
-                  >Save your env file in a password manager. Without <span class="font-mono"
-                    >KOVA_ENCRYPTION_KEY</span
-                  >, saved storage credentials can&apos;t be decrypted. Upgrade by pulling a new tag
-                  with the same env file and volume.</span
-                >
+                <span class="terminal-note-pin" aria-hidden="true">
+                  !
+                </span>
+                <span>
+                  Save your env file in a password manager. Without{" "}
+                  <span class="font-mono">KOVA_ENCRYPTION_KEY</span>, saved storage credentials
+                  can&apos;t be decrypted. Upgrade by pulling a new tag with the same env file and
+                  volume.
+                </span>
               </p>
               <span id="copy-status" class="sr-only" aria-live="polite"></span>
             </div>
@@ -552,16 +610,14 @@ const navLinks = [
       <!-- Provider compatibility strip -->
       <section id="providers" class="providers-section" aria-label="Supported providers">
         <div class="wrap providers-list">
-          {
-            providers.map((provider) => (
-              <>
-                <span class="prov-chip">{provider}</span>
-                <span class="prov-slash" aria-hidden="true">
-                  /
-                </span>
-              </>
-            ))
-          }
+          {providers.map((provider) => (
+            <>
+              <span class="prov-chip">{provider}</span>
+              <span class="prov-slash" aria-hidden="true">
+                /
+              </span>
+            </>
+          ))}
           <span class="prov-chip prov-strong">any S3 endpoint</span>
         </div>
       </section>
@@ -572,11 +628,13 @@ const navLinks = [
           <div class="moments-header">
             <div>
               <p class="kicker">why kova</p>
-              <h2 class="section-heading" id="why-heading">Between a console and a desktop app.</h2>
+              <h2 class="section-heading" id="why-heading">
+                Between a console and a desktop app.
+              </h2>
             </div>
             <p class="moments-sub">
-              Cloud consoles see one provider at a time. Desktop apps put your keys on every
-              laptop. Kova runs once, on your server, for your whole team.
+              Cloud consoles see one provider at a time. Desktop apps put your keys on every laptop.
+              Kova runs once, on your server, for your whole team.
             </p>
           </div>
 
@@ -587,25 +645,27 @@ const navLinks = [
               </caption>
               <thead>
                 <tr>
-                  <th scope="col"><span class="sr-only">Feature</span></th>
+                  <th scope="col">
+                    <span class="sr-only">Feature</span>
+                  </th>
                   <th scope="col">Cloud console</th>
                   <th scope="col">Desktop S3 app</th>
-                  <th scope="col" class="compare-kova">Kova</th>
+                  <th scope="col" class="compare-kova">
+                    Kova
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {
-                  comparison.map((row) => (
-                    <tr>
-                      <th scope="row">{row.label}</th>
-                      <td data-label="Cloud console">{row.cloud}</td>
-                      <td data-label="Desktop S3 app">{row.desktop}</td>
-                      <td data-label="Kova" class="compare-kova">
-                        {row.kova}
-                      </td>
-                    </tr>
-                  ))
-                }
+                {comparison.map((row) => (
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    <td data-label="Cloud console">{row.cloud}</td>
+                    <td data-label="Desktop S3 app">{row.desktop}</td>
+                    <td data-label="Kova" class="compare-kova">
+                      {row.kova}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -617,20 +677,22 @@ const navLinks = [
         <div class="wrap faq-grid">
           <div>
             <p class="kicker">faq</p>
-            <h2 class="section-heading" id="faq-heading">Questions, answered.</h2>
+            <h2 class="section-heading" id="faq-heading">
+              Questions, answered.
+            </h2>
             <p class="faq-more">
-              <a href="/docs/reference/faq/" class="link-underline">Read the full FAQ →</a>
+              <a href="/docs/reference/faq/" class="link-underline">
+                Read the full FAQ →
+              </a>
             </p>
           </div>
           <div class="faq-list">
-            {
-              faqs.map((item, i) => (
-                <details class="faq-item" open={i === 0}>
-                  <summary>{item.q}</summary>
-                  <p>{item.a}</p>
-                </details>
-              ))
-            }
+            {faqs.map((item, i) => (
+              <details class="faq-item" open={i === 0}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
@@ -675,7 +737,9 @@ const navLinks = [
               <a href="/docs/self-hosting/backups-restore/">Backups &amp; Restore</a>
               <a href="/docs/security/rbac-scopes/">RBAC &amp; Security</a>
               <a href={CHANGELOG_PATH}>Changelog</a>
-              <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
             </div>
           </div>
         </div>
@@ -683,10 +747,14 @@ const navLinks = [
         <div class="footer-bottom">
           <span>
             Kova — a{" "}
-            <a href="https://rushlightlab.com/" class="footer-org">Rushlight Lab</a>{" "}
+            <a href="https://rushlightlab.com/" class="footer-org">
+              Rushlight Lab
+            </a>{" "}
             project · MIT
           </span>
-          <a href="#top" class="footer-top">Back to top ↑</a>
+          <a href="#top" class="footer-top">
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>
