@@ -9,11 +9,11 @@ Every release publishes three tags to `ghcr.io/rushlightlab/kova`:
 
 | Tag      | Example   | Moves when                                     |
 | :------- | :-------- | :--------------------------------------------- |
-| `X.Y.Z`  | `:0.2.0`  | Never. One exact release.                      |
-| `X.Y`    | `:0.2`    | A patch release comes out (`0.2.1`, `0.2.2`…). |
+| `X.Y.Z`  | `:0.3.0`  | Never. One exact release.                      |
+| `X.Y`    | `:0.3`    | A patch release comes out (`0.3.1`, `0.3.2`…). |
 | `latest` | `:latest` | Any release, including new minor versions.     |
 
-Use `:0.2` for bug fixes on pull, or an exact tag if you want to choose every update. Avoid `:latest` on servers you rely on. Check the [Changelog](/docs/reference/changelog/) before moving to a new minor version.
+Use `:0.3` for bug fixes on pull, or an exact tag if you want to choose every update. Avoid `:latest` on servers you rely on. Check the [Changelog](/docs/reference/changelog/) before moving to a new minor version.
 
 ## Upgrade checklist
 
@@ -23,15 +23,15 @@ Use `:0.2` for bug fixes on pull, or an exact tag if you want to choose every up
 
    ```bash
    # docker run
-   docker pull ghcr.io/rushlightlab/kova:0.2
+   docker pull ghcr.io/rushlightlab/kova:0.3
    docker rm -f kova
-   docker run -d --name kova --env-file kova.env -v kova_data:/data ... ghcr.io/rushlightlab/kova:0.2
+   docker run -d --name kova --env-file kova.env -v kova_data:/data ... ghcr.io/rushlightlab/kova:0.3
 
    # Docker Compose
    docker compose pull && docker compose up -d
    ```
 
-   For a new minor version, change the tag (for example to `:0.3`) first. Platform steps: [Docker](/docs/deploy/docker/#upgrade), [Docker Compose](/docs/deploy/docker-compose/#upgrade), [Dokploy](/docs/deploy/dokploy/#upgrade), [Coolify](/docs/deploy/coolify/#upgrade).
+   For a new minor version, change the tag (for example to `:0.4`) first. Platform steps: [Docker](/docs/deploy/docker/#upgrade), [Docker Compose](/docs/deploy/docker-compose/#upgrade), [Dokploy](/docs/deploy/dokploy/#upgrade), [Coolify](/docs/deploy/coolify/#upgrade).
 
 4. **Check health** and sign in.
 
@@ -43,7 +43,7 @@ Because migrations don't run backward, an older image may not understand a datab
 
 1. Stop and remove the container.
 2. [Restore](/docs/self-hosting/backups-restore/#restore) the backup you took before upgrading.
-3. Start the previous tag, for example `:0.1.0`, with the same env file.
+3. Start the previous tag, for example `:0.2.0`, with the same env file.
 
 ## Health check
 
@@ -54,7 +54,7 @@ curl -fsS http://127.0.0.1:3000/api/health
 ```
 
 ```json
-{ "status": "ok", "version": "0.2.0", "db": "ok", "uptimeSec": 3712 }
+{ "status": "ok", "version": "0.3.0", "db": "ok", "uptimeSec": 3712 }
 ```
 
 | Field       | Meaning                                                                          |
