@@ -56,7 +56,7 @@ Set `KOVA_TRUSTED_PROXIES=<coolify-proxy-ip>/32` (never an entire shared network
 Coolify pulls the configured image on **Redeploy**. With `:0.3`, a redeploy picks up the newest `0.3.x` release; for a new minor version, change the image to the new tag (for example `:0.4`) and click **Redeploy**. Back up first (see [Backups & Restore](/docs/self-hosting/backups-restore/)). The environment variables and `/data` volume carry over.
 
 <Aside type="caution" title="Avoid :latest in production">
-  Use `:0.3` (patch updates only) or an exact tag like `:0.3.0`. With `:latest`, an ordinary
+  Use `:0.3` (patch updates only) or an exact tag like `:0.3.1`. With `:latest`, an ordinary
   redeploy can jump to a new minor version before you've taken a backup.
 </Aside>
 

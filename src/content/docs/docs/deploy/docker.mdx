@@ -104,7 +104,7 @@ Only do this while the port is published on `127.0.0.1`, so nothing outside the 
 | Tag       | What you get                                                        |
 | :-------- | :------------------------------------------------------------------ |
 | `:0.3`    | The newest `0.3.x` release. Pulling again picks up patch releases.  |
-| `:0.3.0`  | Exactly one release. Never changes.                                 |
+| `:0.3.1`  | Exactly one release. Never changes.                                 |
 | `:latest` | The newest release of any version. Avoid it on servers you rely on. |
 
 ## Upgrade
@@ -130,7 +130,7 @@ The image has a built-in `HEALTHCHECK` that calls `GET /api/health` on port `300
 
 ```bash
 curl -fsS http://127.0.0.1:3000/api/health
-# {"status":"ok","version":"0.3.0","db":"ok","uptimeSec":42}
+# {"status":"ok","version":"0.3.1","db":"ok","uptimeSec":42}
 ```
 
 ## Troubleshooting

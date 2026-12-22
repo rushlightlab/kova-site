@@ -9,7 +9,7 @@ Every release publishes three tags to `ghcr.io/rushlightlab/kova`:
 
 | Tag      | Example   | Moves when                                     |
 | :------- | :-------- | :--------------------------------------------- |
-| `X.Y.Z`  | `:0.3.0`  | Never. One exact release.                      |
+| `X.Y.Z`  | `:0.3.1`  | Never. One exact release.                      |
 | `X.Y`    | `:0.3`    | A patch release comes out (`0.3.1`, `0.3.2`…). |
 | `latest` | `:latest` | Any release, including new minor versions.     |
 
@@ -43,7 +43,7 @@ Because migrations don't run backward, an older image may not understand a datab
 
 1. Stop and remove the container.
 2. [Restore](/docs/self-hosting/backups-restore/#restore) the backup you took before upgrading.
-3. Start the previous tag, for example `:0.2.0`, with the same env file.
+3. Start the previous tag, for example `:0.3.0`, with the same env file.
 
 ## Health check
 
@@ -54,7 +54,7 @@ curl -fsS http://127.0.0.1:3000/api/health
 ```
 
 ```json
-{ "status": "ok", "version": "0.3.0", "db": "ok", "uptimeSec": 3712 }
+{ "status": "ok", "version": "0.3.1", "db": "ok", "uptimeSec": 3712 }
 ```
 
 | Field       | Meaning                                                                          |
