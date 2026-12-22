@@ -7,6 +7,12 @@ This page mirrors [`CHANGELOG.md`](https://github.com/rushlightlab/kova/blob/mai
 
 When changes are merged but not released yet, they appear under **Unreleased** at the top. They ship with the next version.
 
+## [Unreleased]
+
+### Fixed
+
+- Copied **rclone** commands now quote custom endpoint values containing `:` or `,`, fixing `Custom endpoint "https" was not a valid URI` errors.
+
 ## [0.3.0] — 2026-12-21
 
 Folder and bucket ZIP64 downloads, direct-to-folder sync, and CLI helpers, plus connection and mobile fixes.
