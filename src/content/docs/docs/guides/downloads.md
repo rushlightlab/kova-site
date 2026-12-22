@@ -11,18 +11,20 @@ To download an earlier version of a file, use the [Versions tab](/docs/guides/ve
 
 ## Files, folders, and buckets as a ZIP
 
-Kova streams the archive while it builds it, and your browser saves it with its usual download progress. There are three ways to start one:
+Kova streams the archive while it builds it, and your browser saves it with its usual download progress. Everything starts from the toolbar **Download** control:
 
-- **Selected items:** select any mix of files and folders and click **ZIP** in the selection bar. Selected folders are included recursively, with everything inside them. The archive is saved as `<bucket>-selection.zip`.
-- **Current folder:** open the **Download** menu in the toolbar and choose **Download this folder (ZIP)**. It is saved as `<folder>.zip`.
-- **Whole bucket:** open the **Download** menu and choose **Download bucket (ZIP)** at the bucket root, or **Download whole bucket (ZIP)** from any folder inside it. It is saved as `<bucket>.zip`.
+- **Selected items:** select any mix of files and folders, open the **Download** menu, and choose **Download selected as ZIP**. Selected folders are included recursively, with everything inside them. The archive is saved as `<bucket>-selection.zip`.
+- **Current folder:** open the **Download** menu and choose **Download this folder as ZIP**. It is saved as `<folder>.zip`.
+- **Whole bucket:** from inside a folder, choose **Download whole bucket as ZIP** from the **Download** menu; at the bucket root with a selection, choose **Download bucket as ZIP**. It is saved as `<bucket>.zip`.
+
+At the bucket root with nothing selected there is only one scope, so **Download** is a plain button that downloads the whole bucket directly.
 
 Folders are expanded on the server, so you don't have to open them or select their files first. A few details:
 
 - **Full paths inside the archive:** every entry keeps its bucket-relative path. Downloading the folder `photos/2026/` produces entries such as `photos/2026/beach.jpg`, so files from different folders never collide when you extract the archive.
 - **No duplicates:** if a selection includes overlapping folders or a file inside a selected folder, each file appears once. Empty folders add nothing and are skipped; S3 folder-marker objects are skipped too.
 - **Stored as-is:** files are streamed into the ZIP without being recompressed, so photos, videos, and archives download at full speed and don't lose anything to re-compression.
-- **Single-use link:** clicking **ZIP** or a **Download** menu item creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, so you don't normally notice it. If you see "This download link has expired or was already used.", start the download again.
+- **Single-use link:** clicking **Download** (or an item in its menu) creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, so you don't normally notice it. If you see "This download link has expired or was already used.", start the download again.
 - **One pass:** the archive isn't saved on the server. If the download is interrupted, start it again; very large buckets can take a while to prepare and transfer.
 - **Rate limit:** each user can start 20 ZIP downloads per minute.
 
