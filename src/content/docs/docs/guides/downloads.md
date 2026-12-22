@@ -1,6 +1,6 @@
 ---
 title: Downloads & Links
-description: Download single files or several at once as a ZIP, and copy temporary, public CDN, or S3 links to a file.
+description: Download single files, selected files and folders, the current folder, or a whole bucket as a ZIP, and copy temporary, public CDN, or S3 links to a file.
 ---
 
 ## Single files
@@ -9,16 +9,29 @@ Click **Download** in the Inspector, or the download icon at the end of a row. O
 
 To download an earlier version of a file, use the [Versions tab](/docs/guides/version-history/).
 
-## Several files as a ZIP
+## Files, folders, and buckets as a ZIP
 
-Select the files and click **ZIP** in the selection bar. Kova streams the archive while it builds it, and your browser saves it as `<bucket>-selection.zip` with its usual download progress.
+Kova streams the archive while it builds it, and your browser saves it with its usual download progress. There are three ways to start one:
 
-- **Files only:** folders in the selection are skipped. To download a folder, open it and select its files, or [share the folder](/docs/guides/scoped-shares/) and use the share page's ZIP download.
-- **Limits:** up to 500 files and 512 MiB in total per ZIP. For bigger downloads, use a desktop S3 client or the provider's CLI.
-- **Single-use link:** clicking **ZIP** creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, so you don't normally notice it. If you see "This download link has expired or was already used.", click **ZIP** again.
+- **Selected items:** select any mix of files and folders and click **ZIP** in the selection bar. Selected folders are included recursively, with everything inside them. The archive is saved as `<bucket>-selection.zip`.
+- **Current folder:** open the **Download** menu in the toolbar and choose **Download this folder (ZIP)**. It is saved as `<folder>.zip`.
+- **Whole bucket:** open the **Download** menu and choose **Download bucket (ZIP)** at the bucket root, or **Download whole bucket (ZIP)** from any folder inside it. It is saved as `<bucket>.zip`.
+
+Folders are expanded on the server, so you don't have to open them or select their files first. A few details:
+
+- **Full paths inside the archive:** every entry keeps its bucket-relative path. Downloading the folder `photos/2026/` produces entries such as `photos/2026/beach.jpg`, so files from different folders never collide when you extract the archive.
+- **No duplicates:** if a selection includes overlapping folders or a file inside a selected folder, each file appears once. Empty folders add nothing and are skipped; S3 folder-marker objects are skipped too.
+- **Stored as-is:** files are streamed into the ZIP without being recompressed, so photos, videos, and archives download at full speed and don't lose anything to re-compression.
+- **Single-use link:** clicking **ZIP** or a **Download** menu item creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, so you don't normally notice it. If you see "This download link has expired or was already used.", start the download again.
+- **One pass:** the archive isn't saved on the server. If the download is interrupted, start it again; very large buckets can take a while to prepare and transfer.
 - **Rate limit:** each user can start 20 ZIP downloads per minute.
 
-You need `objects:read` on every file in the ZIP. Permissions are checked again when the download starts.
+### Limits and permissions
+
+- **Files:** up to **100,000 files** per ZIP by default. Set `KOVA_ZIP_MAX_FILES` to change the limit.
+- **Size:** there is **no total size limit** by default. Set `KOVA_ZIP_MAX_BYTES` (in bytes, for example `1073741824` for 1 GiB) to enforce one; `0` keeps it unlimited. See [Environment Variables](/docs/getting-started/environment-variables/#transfers--operations).
+- **Permissions:** you need `objects:read` on every selected file or folder. The folder is expanded and every file is checked when the link is created, and checked again when the download starts. A Member whose scope covers only some folders can download those folders, but can't download the whole bucket or folders outside their scope.
+- **Public share links** keep their own, smaller ZIP limit (1,000 files or 512 MiB); see [Scoped Share Links](/docs/guides/scoped-shares/).
 
 ## Copying links
 

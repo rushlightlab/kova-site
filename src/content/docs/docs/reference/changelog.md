@@ -7,6 +7,12 @@ This page mirrors [`CHANGELOG.md`](https://github.com/rushlightlab/kova/blob/mai
 
 When changes are merged but not released yet, they appear under **Unreleased** at the top. They ship with the next version.
 
+## [Unreleased]
+
+### Added
+
+- **Folder & Bucket ZIP Downloads**: The selection **ZIP** button now includes selected folders recursively, and the toolbar **Download** menu downloads the current folder or the whole bucket as a streamed ZIP. Archives larger than 512 MiB are allowed by default, with optional `KOVA_ZIP_MAX_FILES` and `KOVA_ZIP_MAX_BYTES` caps.
+
 ## [0.2.0] — 2026-11-29
 
 Version history, background jobs for folder operations, bulk rename, copying between providers, and a System tab for backups and maintenance, plus security, reliability and browser improvements.
