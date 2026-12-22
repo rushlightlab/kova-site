@@ -11,22 +11,23 @@ To download an earlier version of a file, use the [Versions tab](/docs/guides/ve
 
 ## Files, folders, and buckets as a ZIP
 
-Kova streams the archive while it builds it, and your browser saves it with its usual download progress. Everything starts from the toolbar **Download** control:
+Kova streams the archive while it builds it, and your browser saves it with its usual download progress. Everything starts from the toolbar **Download** menu (and each folder row also has a quick **Download** icon for that folder):
 
 - **Selected items:** select any mix of files and folders, open the **Download** menu, and choose **Download selected as ZIP**. Selected folders are included recursively, with everything inside them. The archive is saved as `<bucket>-selection.zip`.
 - **Current folder:** open the **Download** menu and choose **Download this folder as ZIP**. It is saved as `<folder>.zip`.
-- **Whole bucket:** from inside a folder, choose **Download whole bucket as ZIP** from the **Download** menu; at the bucket root with a selection, choose **Download bucket as ZIP**. It is saved as `<bucket>.zip`.
+- **Whole bucket:** from inside a folder, choose **Download whole bucket as ZIP**; at the bucket root, choose **Download bucket as ZIP**. It is saved as `<bucket>.zip`.
+- **Sync to local folder (Chromium):** choose **Sync selected to folder…**, **Sync this folder to folder…**, or **Sync bucket to folder…** to download directly into a local directory with progress, pause/resume, cancel, retry, and skip-existing resume (falling back to Kova's proxy automatically if CORS blocks direct bucket fetches).
+- **CLI commands:** copy a credential-free `rclone copy` or `aws s3 sync` command for the current bucket or folder (using `env_auth=true` so no secrets are embedded).
 
-At the bucket root with nothing selected there is only one scope, so **Download** is a plain button that downloads the whole bucket directly.
+ZIP64 archives are streamed on the fly, so you don't have to open folders or select their files first. A few details:
 
-Folders are expanded on the server, so you don't have to open them or select their files first. A few details:
-
-- **Full paths inside the archive:** every entry keeps its bucket-relative path. Downloading the folder `photos/2026/` produces entries such as `photos/2026/beach.jpg`, so files from different folders never collide when you extract the archive.
-- **No duplicates:** if a selection includes overlapping folders or a file inside a selected folder, each file appears once. Empty folders add nothing and are skipped; S3 folder-marker objects are skipped too.
-- **Stored as-is:** files are streamed into the ZIP without being recompressed, so photos, videos, and archives download at full speed and don't lose anything to re-compression.
-- **Single-use link:** clicking **Download** (or an item in its menu) creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, so you don't normally notice it. If you see "This download link has expired or was already used.", start the download again.
-- **One pass:** the archive isn't saved on the server. If the download is interrupted, start it again; very large buckets can take a while to prepare and transfer.
-- **Rate limit:** each user can start 20 ZIP downloads per minute.
+- **Relative paths inside the archive:** downloading a single nested folder `a/b/photos/` strips the parent prefix (`a/b/`) so entries look like `photos/beach.jpg` instead of deep wrapper directories. Multi-folder and whole-bucket archives keep their bucket-relative paths.
+- **No duplicates and resilient streaming:** overlapping selections never add the same file twice, empty folders and S3 folder-marker objects are skipped, and objects deleted mid-stream (`NoSuchKey`) are skipped without aborting the rest of the archive.
+- **Stored as-is with timestamps:** files are streamed into the **ZIP64** archive without being recompressed (supporting >65,535 files and >4 GiB archives), keeping each object's S3 `LastModified` timestamp and Unicode filename.
+- **Parallel prefetch and proxy streaming:** after the first file starts, Kova prefetches upcoming objects in parallel with a bounded memory buffer and sends `X-Accel-Buffering: no` so reverse proxies like Nginx stream bytes straight to the browser.
+- **Single-use link:** clicking a ZIP option creates a download link that works once, for 60 seconds, and only in your signed-in session. Your browser opens it right away, and any server error is surfaced as a notification.
+- **One pass:** ZIP archives aren't saved on the server. If a browser ZIP download is interrupted, start it again — or use **Sync to local folder…** / **Copy rclone command** for resumable large transfers.
+- **Rate and concurrency limits:** each user can start 20 ZIP requests per minute and run up to 3 active ZIP streams at once (12 across the server).
 
 ### Limits and permissions
 

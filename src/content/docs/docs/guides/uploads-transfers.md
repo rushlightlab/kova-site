@@ -51,7 +51,7 @@ When several files clash, tick **Apply to all** to use the same answer for the r
 ## Downloads
 
 - **Download** a single file from the Inspector. Direct connections download straight from the bucket.
-- **ZIP:** select files and/or folders and use the toolbar **Download** control for the selection (folders are included recursively), the current folder, or the whole bucket. Archives stream as they're built, up to 100,000 files with no size cap by default. See [Downloads & Links](/docs/guides/downloads/).
+- **ZIP64 & folder sync:** use the toolbar **Download** menu for the selection (folders are included recursively), the current folder, or the whole bucket as a streamed **ZIP64** archive (up to 100,000 files with no size cap by default), sync straight to a local folder in Chromium, or copy an `rclone copy` / `aws s3 sync` command. See [Downloads & Links](/docs/guides/downloads/).
 - **Previews** load the same way as downloads, directly or through Kova. See [File Previews & Formats](/docs/guides/supported-formats/).
 
 ## Troubleshooting
